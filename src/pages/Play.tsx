@@ -16,7 +16,7 @@ export function Play() {
       <PageHeader title={play.title} intro={play.intro}>
         <Tag tone="butter">Runs in this page</Tag>
       </PageHeader>
-      <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
         <GameEmbed />
         <aside className="flex flex-col gap-5">
           <Card className="p-5">
@@ -52,49 +52,51 @@ export function Play() {
             </p>
             <p className="mt-3 text-[0.875rem] text-graphite">{play.controlsNote}</p>
           </Card>
-
-          <Card className="p-5">
-            <h2 className="font-display text-[1.5rem] leading-none font-black">{play.rosterTitle}</h2>
-            <ul className="mt-3 flex flex-col divide-y-2 divide-ink/10">
-              {levelOneRoster.map((u) => (
-                <li key={u.id} className="flex items-center justify-between gap-3 py-2">
-                  <span className="flex min-w-0 items-center gap-2.5">
-                    <span className="character-stage relative h-10 w-10 shrink-0 overflow-hidden rounded-[10px] border-2 border-ink bg-butter">
-                      <img
-                        src={u.image}
-                        alt=""
-                        loading="lazy"
-                        className="sprite-art absolute inset-0 h-full w-full object-contain p-0.5"
-                      />
-                    </span>
-                    <span className="min-w-0">
-                      <span className="block text-[0.9375rem] font-extrabold">{u.name}</span>
-                      <span className="text-[0.8125rem] text-graphite">{u.role}</span>
-                    </span>
-                  </span>
-                  <span className="shrink-0 text-[0.8125rem] font-extrabold text-graphite">{u.cost} g</span>
-                </li>
-              ))}
-            </ul>
-            <p className="mt-3 text-[0.75rem] leading-relaxed text-graphite">{play.rosterNote}</p>
-            <Link to="/units" className="ink-link mt-3 inline-flex items-center gap-1 text-[0.875rem] font-extrabold">
-              All characters <ArrowRight className="size-3.5" strokeWidth={3} />
-            </Link>
-          </Card>
-
-          <Card className="p-5">
-            <h2 className="font-display text-[1.5rem] leading-none font-black">{play.levelsTitle}</h2>
-            <p className="mt-2 text-[0.875rem] text-graphite">{play.levelsBody}</p>
-            <ol className="mt-3 flex flex-col gap-1.5">
-              {levels.map((l, i) => (
-                <li key={l.name} className="flex items-baseline gap-2 text-[0.9375rem] font-bold">
-                  <span className="font-display text-[1.125rem] font-black text-graphite">{i + 1}</span>
-                  {l.name}
-                </li>
-              ))}
-            </ol>
-          </Card>
         </aside>
+      </div>
+
+      <div className="mt-8 grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <Card className="p-5">
+          <h2 className="font-display text-[1.5rem] leading-none font-black">{play.rosterTitle}</h2>
+          <ul className="mt-3 flex flex-col divide-y-2 divide-ink/10 sm:grid sm:grid-cols-3 sm:gap-x-6 sm:divide-y-0">
+            {levelOneRoster.map((u) => (
+              <li key={u.id} className="flex items-center justify-between gap-3 py-2 sm:py-1">
+                <span className="flex min-w-0 items-center gap-2.5">
+                  <span className="character-stage relative h-10 w-10 shrink-0 overflow-hidden rounded-[10px] border-2 border-ink bg-butter">
+                    <img
+                      src={u.image}
+                      alt=""
+                      loading="lazy"
+                      className="sprite-art absolute inset-0 h-full w-full object-contain p-0.5"
+                    />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-[0.9375rem] font-extrabold">{u.name}</span>
+                    <span className="text-[0.8125rem] text-graphite">{u.role}</span>
+                  </span>
+                </span>
+                <span className="shrink-0 text-[0.8125rem] font-extrabold text-graphite">{u.cost} g</span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-3 text-[0.75rem] leading-relaxed text-graphite">{play.rosterNote}</p>
+          <Link to="/units" className="ink-link mt-3 inline-flex items-center gap-1 text-[0.875rem] font-extrabold">
+            All characters <ArrowRight className="size-3.5" strokeWidth={3} />
+          </Link>
+        </Card>
+
+        <Card className="p-5">
+          <h2 className="font-display text-[1.5rem] leading-none font-black">{play.levelsTitle}</h2>
+          <p className="mt-2 text-[0.875rem] text-graphite">{play.levelsBody}</p>
+          <ol className="mt-3 flex flex-col gap-1.5">
+            {levels.map((l, i) => (
+              <li key={l.name} className="flex items-baseline gap-2 text-[0.9375rem] font-bold">
+                <span className="font-display text-[1.125rem] font-black text-graphite">{i + 1}</span>
+                {l.name}
+              </li>
+            ))}
+          </ol>
+        </Card>
       </div>
     </Container>
   )
