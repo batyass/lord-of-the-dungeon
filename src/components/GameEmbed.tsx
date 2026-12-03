@@ -60,7 +60,7 @@ export function GameEmbed() {
     <div className="flex flex-col gap-3">
       <div
         ref={stageRef}
-        className="relative aspect-video w-full overflow-hidden rounded-[var(--radius-lg)] border-[3.5px] border-ink bg-ink shadow-[var(--shadow-offset)]"
+        className="relative aspect-video w-full flex-auto overflow-hidden rounded-[var(--radius-lg)] border-[3.5px] border-ink bg-ink shadow-[var(--shadow-offset)]"
       >
         {running ? (
           <>
