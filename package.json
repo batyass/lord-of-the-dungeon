@@ -9,7 +9,7 @@
     "game:host": "node scripts/build-game-host.mjs",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "site:host": "VITE_BASE=/lord-of-the-dungeon-site/ bun run build && node scripts/publish-site.mjs"
+    "site:host": "VITE_BASE=/ bun run build && node scripts/publish-site.mjs"
   },
   "dependencies": {
     "hono": "^4.13.0",

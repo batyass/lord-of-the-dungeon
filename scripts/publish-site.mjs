@@ -1,5 +1,5 @@
 // Copies the built site into dist-site/, the git checkout of the GitHub Pages
-// repository that serves the site at https://batyass.github.io/lord-of-the-dungeon-site/.
+// user-site repository (batyass.github.io) that serves https://batyass.github.io/.
 // Build with the Pages base first: `bun run site:host` does both steps.
 import { copyFileSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
