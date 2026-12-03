@@ -1,6 +1,7 @@
 extends Node2D
 
 @onready var background_sprite: Sprite2D = $BackgroundSprite
+@onready var background_material: ShaderMaterial = $BackgroundSprite.material as ShaderMaterial
 @onready var player_units_container: Node2D = $Lane/PlayerUnits
 @onready var enemy_units_container: Node2D = $Lane/EnemyUnits
 @onready var camera: Camera2D = $Camera2D
@@ -30,11 +31,20 @@ const LEVEL_BASE_Y = {
 	3: 438.0
 }
 
+## Rayon horizontal d'une meteorite : au-dela, l'ennemi est hors du souffle.
+const METEOR_HIT_RADIUS_X := 150.0
+## Part des degats encaisses dans la voie frappee, et dans les voies voisines.
+## Le total reste proche d'un gros impact, mais reparti sur toute la pluie.
+const METEOR_DIRECT_DAMAGE_SCALE := 0.4
+const METEOR_SPLASH_DAMAGE_SCALE := 0.2
+
 const LANE_SCALE_MULT = [0.90, 1.00, 1.10]
 const LANE_MODULATE = [Color(0.88, 0.88, 0.94), Color(1.0, 1.0, 1.0), Color(1.05, 1.05, 1.05)]
 
-const PLAYER_SPAWN_X = 160.0
-const ENEMY_SPAWN_X = 1120.0
+## Les bases sont a x=100 et x=1180 : leurs remparts s'arretent a ~60 px du
+## centre. Les unites apparaissent donc 105 px devant la porte, pas dedans.
+const PLAYER_SPAWN_X = 205.0
+const ENEMY_SPAWN_X = 1075.0
 
 var bg_textures = {
 	1: preload("res://assets/backgrounds/level_1_hell_screen.png"),
@@ -42,8 +52,51 @@ var bg_textures = {
 	3: preload("res://assets/backgrounds/level_3_sky_screen.png")
 }
 
+## Ambiance proceduralre propre a chaque niveau (voir
+## shaders/animated_battle_background.gdshader) : lave et braises aux Enfers,
+## pollen et brume a la Surface, etoiles et aurores dans le Royaume Celeste.
+const LEVEL_BACKGROUND_EFFECT := {
+	1: {"mode": 1, "strength": 1.0},
+	2: {"mode": 2, "strength": 0.9},
+	3: {"mode": 3, "strength": 1.0}
+}
+
 var current_level_idx: int = 1
 var selected_player_lane: int = 1
+
+## Cadence d'echantillonnage de la telemetrie de ligne : ce que le joueur peut
+## lire du plateau, plusieurs fois par seconde (voir LaneTelemetry).
+const TELEMETRY_SAMPLE_INTERVAL := 0.25
+var _telemetry_timer := 0.0
+
+func _process(delta: float) -> void:
+	_telemetry_timer += delta
+	if _telemetry_timer < TELEMETRY_SAMPLE_INTERVAL:
+		return
+	_telemetry_timer = 0.0
+	var telemetry := get_node_or_null("/root/LaneTelemetry")
+	if telemetry == null:
+		return
+	telemetry.record_sample(selected_player_lane, _get_highest_threat_lane_for_player(), _lane_enemy_counts(), _player_base_hp())
+
+## Ennemis vivants par ligne, tel que le joueur peut le voir a l'ecran.
+func _lane_enemy_counts() -> Array:
+	var counts := [0, 0, 0]
+	if enemy_units_container == null:
+		return counts
+	for e in enemy_units_container.get_children():
+		if is_instance_valid(e) and e is UnitBase and e.current_state != UnitBase.State.DIE:
+			counts[clampi(int(e.lane_index), 0, 2)] += 1
+	return counts
+
+func _player_base_hp() -> float:
+	var base := get_node_or_null("Bases/PlayerBase")
+	if base == null:
+		return -1.0
+	var health := base.get_node_or_null("HealthComponent")
+	if health == null:
+		return -1.0
+	return float(health.current_health)
 
 func _ready() -> void:
 	unit_base_scene = load("res://scenes/units/unit_base.tscn")
@@ -80,12 +133,19 @@ func _update_background(level_num: int) -> void:
 	current_level_idx = clamp(level_num, 1, 3)
 	var tex = bg_textures.get(current_level_idx)
 	if tex and background_sprite:
+		var effect: Dictionary = LEVEL_BACKGROUND_EFFECT.get(current_level_idx, LEVEL_BACKGROUND_EFFECT[1])
 		var tween = create_tween()
 		tween.tween_property(background_sprite, "modulate:a", 0.4, 0.2)
+		if background_material:
+			tween.parallel().tween_property(background_material, "shader_parameter/effect_strength", 0.0, 0.2)
 		tween.tween_callback(func():
 			background_sprite.texture = tex
+			if background_material:
+				background_material.set_shader_parameter("effect_mode", effect["mode"])
 		)
 		tween.tween_property(background_sprite, "modulate:a", 1.0, 0.3)
+		if background_material:
+			tween.parallel().tween_property(background_material, "shader_parameter/effect_strength", effect["strength"], 0.3)
 
 func _realign_bases_for_level(level_num: int) -> void:
 	var base_y = LEVEL_BASE_Y.get(level_num, 452.0)
@@ -106,7 +166,14 @@ func _realign_active_units_for_level(level_num: int) -> void:
 			tween.tween_property(unit, "global_position:y", target_y, 0.4)
 
 func _on_player_lane_changed(lane_idx: int) -> void:
+	var previous := selected_player_lane
 	selected_player_lane = clampi(lane_idx, 0, 2)
+	if previous == selected_player_lane:
+		return
+	var telemetry := get_node_or_null("/root/LaneTelemetry")
+	if telemetry == null:
+		return
+	telemetry.record_switch(previous, selected_player_lane, _get_highest_threat_lane_for_player(), _lane_enemy_counts(), _player_base_hp())
 
 func _on_unit_spawn_requested(unit_data_res: Resource, team: int) -> void:
 	if not unit_base_scene or not unit_data_res:
@@ -204,13 +271,47 @@ func get_meteor_damage(is_boss: bool = false, level: int = -1, difficulty: int =
 		return roundi(base_regular * diff_mult)
 
 func _on_meteor_triggered() -> void:
-	var enemies = enemy_units_container.get_children()
-	for enemy in enemies:
-		if is_instance_valid(enemy) and enemy.has_node("HealthComponent"):
-			var is_boss: bool = _is_boss_unit(enemy)
-			var damage: int = get_meteor_damage(is_boss)
-			enemy.get_node("HealthComponent").take_damage(damage)
-	
+	_spawn_meteor_shower()
+	_shake_camera()
+
+## Une meteorite frappe sa voie, et projette des degats reduits sur les voies
+## juste au-dessus et au-dessous : la pluie couvre donc les trois axes au lieu
+## de ne toucher qu'une seule ligne.
+func _on_meteor_impact(impact_position: Vector2, lane_index: int) -> void:
+	if enemy_units_container == null:
+		return
+	for enemy in enemy_units_container.get_children():
+		if not is_instance_valid(enemy) or not (enemy is UnitBase):
+			continue
+		if enemy.current_state == UnitBase.State.DIE or not enemy.has_node("HealthComponent"):
+			continue
+		if absf(enemy.global_position.x - impact_position.x) > METEOR_HIT_RADIUS_X:
+			continue
+		var lane_diff: int = absi(int(enemy.lane_index) - lane_index)
+		var damage_scale := 0.0
+		if lane_diff == 0:
+			damage_scale = METEOR_DIRECT_DAMAGE_SCALE
+		elif lane_diff == 1:
+			damage_scale = METEOR_SPLASH_DAMAGE_SCALE
+		else:
+			continue
+		var damage: int = maxi(1, roundi(float(get_meteor_damage(_is_boss_unit(enemy))) * damage_scale))
+		enemy.get_node("HealthComponent").take_damage(damage)
+
+## Age of War style special: a long rain of small meteors sweeping the whole
+## battlefield, not a single big impact. The damage follows the landings.
+func _spawn_meteor_shower() -> void:
+	var shower_scene = load("res://effects/meteor_shower.tscn")
+	if shower_scene == null:
+		return
+	var shower = shower_scene.instantiate()
+	shower.lane_ys = LEVEL_LANE_Y.get(current_level_idx, [430.0, 452.0, 475.0])
+	shower.impact_callback = _on_meteor_impact
+	add_child(shower)
+
+func _shake_camera() -> void:
+	if camera == null:
+		return
 	var tween = create_tween()
 	tween.tween_property(camera, "offset", Vector2(randf_range(-14, 14), randf_range(-14, 14)), 0.06)
 	tween.tween_property(camera, "offset", Vector2.ZERO, 0.1)

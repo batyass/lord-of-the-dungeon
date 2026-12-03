@@ -377,14 +377,14 @@ func _ready() -> void:
 	
 	# Test 10: Special Attack (Meteor) Dynamic Scaling & Cooldown Verification
 	var expected_reg_dmg = {
-		1: [90, 99, 108],
-		2: [120, 132, 144],
-		3: [150, 165, 180]
+		1: [135, 149, 162],
+		2: [180, 198, 216],
+		3: [225, 248, 270]
 	}
 	var expected_boss_dmg = {
-		1: [95, 109, 124],
-		2: [110, 126, 143],
-		3: [125, 144, 163]
+		1: [143, 164, 185],
+		2: [165, 190, 215],
+		3: [188, 216, 244]
 	}
 	var expected_cds = {
 		1: [22.0, 25.0, 28.0],
@@ -416,23 +416,41 @@ func _ready() -> void:
 	assert(enemy_children.size() == 2, "Two enemies spawned")
 	var warrior_node = enemy_children[0]
 	var boss_node = enemy_children[1]
+	# Place both enemies side by side: a meteor must hit its own lane hard and
+	# still damage the lane just above/below it.
+	warrior_node.lane_index = 0
+	boss_node.lane_index = 1
+	boss_node.global_position.x = warrior_node.global_position.x
 
 	var w_hp_before: int = warrior_node.health_component.current_health
 	var b_hp_before: int = boss_node.health_component.current_health
 	var w_armor: int = warrior_node.health_component.armor
 	var b_armor: int = boss_node.health_component.armor
 
-	# Level 2 Hard: Regular = 132 dmg, Boss = 126 dmg
-	var expected_w_taken = maxi(1, 132 - w_armor)
-	var expected_b_taken = maxi(1, 126 - b_armor)
+	var bf_consts: Dictionary = bf_test.get_script().get_script_constant_map()
+	var direct_damage = maxi(1, roundi(float(bf_test.get_meteor_damage(false)) * float(bf_consts["METEOR_DIRECT_DAMAGE_SCALE"])))
+	var splash_damage = maxi(1, roundi(float(bf_test.get_meteor_damage(true)) * float(bf_consts["METEOR_SPLASH_DAMAGE_SCALE"])))
+	var expected_w_taken = maxi(1, direct_damage - w_armor)
+	var expected_b_taken = maxi(1, splash_damage - b_armor)
 
-	bf_test._on_meteor_triggered()
+	bf_test._on_meteor_impact(warrior_node.global_position, 0)
 
 	var w_taken = w_hp_before - warrior_node.health_component.current_health
 	var b_taken = b_hp_before - boss_node.health_component.current_health
-	assert(w_taken == expected_w_taken, "Warrior damage taken mismatch: exp %d, got %d" % [expected_w_taken, w_taken])
-	assert(b_taken == expected_b_taken, "Boss damage taken mismatch: exp %d, got %d" % [expected_b_taken, b_taken])
+	assert(w_taken == expected_w_taken, "Lane hit damage mismatch: exp %d, got %d" % [expected_w_taken, w_taken])
+	assert(b_taken == expected_b_taken, "Neighbour lane splash mismatch: exp %d, got %d" % [expected_b_taken, b_taken])
+	assert(b_taken > 0 and b_taken < w_taken, "Splash damage must be weaker than a direct hit")
 	assert(boss_node.health_component.current_health > 300, "Boss should not be one-shotted by meteor")
+
+	# Damage follows the landings, not the cast.
+	var w_hp_after_cast: int = warrior_node.health_component.current_health
+	bf_test._on_meteor_triggered()
+	assert(warrior_node.health_component.current_health == w_hp_after_cast, "Meteor damage must be dealt on impact, not on cast")
+	var shower = null
+	for child in bf_test.get_children():
+		if child is Node2D and child.has_method("_spawn_meteor"):
+			shower = child
+	assert(shower != null and shower.impact_callback.is_valid(), "Meteor shower must forward the impact damage callback")
 
 	bf_test.queue_free()
 

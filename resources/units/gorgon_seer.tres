@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="UnitData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/unit_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/units/gorgon_seer/walk.png" id="2_walk"]
+[ext_resource type="Texture2D" path="res://assets/sprites/units/gorgon_seer/attack.png" id="3_atk"]
+[ext_resource type="Texture2D" path="res://assets/sprites/units/gorgon_seer/death.png" id="4_dth"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"gorgon_seer"
+display_name = "Gorgon Seer"
+gold_cost = 95
+gold_bounty = 42
+spawn_cooldown = 3.5
+max_health = 140
+armor = 1
+move_speed = 36.0
+attack_damage = 36
+attack_range = 250
+attack_cooldown = 1.35
+is_ranged = true
+projectile_speed = 360
+texture_walk = ExtResource("2_walk")
+walk_frames = 13
+texture_attack = ExtResource("3_atk")
+attack_frames = 7
+texture_death = ExtResource("4_dth")
+death_frames = 3
+sprite_scale = Vector2(0.735, 0.735)
+sprite_offset_x = 19.1
+sprite_offset_y = -47.0
+projectile_color = Color(0.55, 1, 0.6, 1)
+status_effect = 3
+status_duration = 0.35
+status_power = 0

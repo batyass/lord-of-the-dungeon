@@ -28,6 +28,18 @@ func take_damage(amount: int) -> int:
 		died.emit()
 	return actual_damage
 
+## Degats qui ignorent l'armure (brulure, effets de zone).
+func take_direct_damage(amount: int) -> int:
+	if is_dead or amount <= 0:
+		return 0
+	var dealt = mini(amount, current_health)
+	current_health = max(0, current_health - dealt)
+	health_changed.emit(current_health, max_health)
+	if current_health <= 0:
+		is_dead = true
+		died.emit()
+	return dealt
+
 func heal(amount: int) -> void:
 	if is_dead:
 		return

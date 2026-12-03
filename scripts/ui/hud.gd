@@ -119,6 +119,9 @@ const WAVE_DESCRIPTORS := {
 	3: "THE ROYAL ARMY • FINAL SIEGE"
 }
 
+var _player_cards: Array[Button] = []
+var _roster_level: int = -1
+
 var _wave_banner_tween: Tween
 var _level_trans_tween: Tween
 var _gold_pulse_tween: Tween
@@ -139,6 +142,10 @@ func _ready() -> void:
 		btn_lane_bot.pressed.connect(func(): select_lane(2))
 
 	select_lane(1)
+
+	_player_cards = [card_bat, card_skeleton, card_golem]
+	var wave_mgr = get_node_or_null("/root/WaveManager")
+	_apply_player_roster(wave_mgr.current_level if wave_mgr else 1)
 
 	_initialize_status_displays()
 	update_meteor_cooldown_scale()
@@ -474,7 +481,22 @@ func show_level_transition_banner(lvl: int, lvl_title: String) -> void:
 func _on_level_changed(lvl: int, lvl_title: String) -> void:
 	update_meteor_cooldown_scale(lvl)
 	_update_level_display(lvl, lvl_title)
+	_apply_player_roster(lvl)
 	show_level_transition_banner(lvl, lvl_title)
+
+## Echange les cartes d'invocation pour le roster du niveau. Une carte dont
+## la ressource manque garde son unite precedente plutot que de devenir vide.
+func _apply_player_roster(level_num: int) -> void:
+	var lvl: int = clampi(level_num, 1, 3)
+	if lvl == _roster_level:
+		return
+	_roster_level = lvl
+	var units := UnitRosters.load_units(UnitRosters.PLAYER_BY_LEVEL.get(lvl, []))
+	for i in mini(units.size(), _player_cards.size()):
+		if is_instance_valid(_player_cards[i]):
+			_player_cards[i].set_unit_data(units[i])
+	if units.size() < _player_cards.size():
+		push_warning("HUD: roster joueur incomplet au niveau %d (%d/%d cartes)." % [lvl, units.size(), _player_cards.size()])
 
 func _on_wave_started(num: int, title: String) -> void:
 	_update_wave_display(num, title)

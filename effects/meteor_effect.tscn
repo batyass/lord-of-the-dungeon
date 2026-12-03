@@ -1,0 +1,10 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://age_of_war_sprites/effects/meteor/mini_meteor_fire.png" id="1_texture"]
+[ext_resource type="Script" path="res://effects/meteor_effect.gd" id="2_script"]
+
+[node name="MeteorEffect" type="Node2D"]
+script = ExtResource("2_script")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("1_texture")

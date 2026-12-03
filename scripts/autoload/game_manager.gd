@@ -24,7 +24,9 @@ func start_battle() -> void:
 	total_minions_summoned = 0
 	total_enemies_killed = 0
 	if has_node("/root/EconomyManager"):
-		EconomyManager.reset_economy()
+		# reset_for_level() respecte STARTING_GOLD_BY_LEVEL ; reset_economy()
+		# remettait l'or a 100 et annulait l'or de depart du niveau.
+		EconomyManager.reset_for_level()
 	change_state(GameState.PLAYING)
 	Engine.time_scale = 1.0
 

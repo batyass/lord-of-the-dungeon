@@ -1,0 +1,206 @@
+@import 'tailwindcss';
+
+/*
+  Design tokens for the Lord of the Dungeon site. A sketchbook palette: warm
+  paper, one ink, a few graphite greys and a single butter-yellow accent (used
+  for fills only, never for text). Everything rounded is a squircle; true
+  circles and pills opt out with `.round`.
+*/
+@theme {
+  --font-display: 'Cinzel', 'Times New Roman', ui-serif, Georgia, serif;
+  --font-sans: 'Nunito', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --color-page: #ffffff;
+  --color-paper: #f3f2ee;
+  --color-paper-2: #e9e7e1;
+  --color-card: #fbfaf7;
+  --color-ink: #111111;
+  --color-ink-2: #2b2a28;
+  --color-graphite: #5f5e5a;
+  --color-pencil: #8d8b85;
+  --color-smudge: #d6d4ce;
+  --color-shadow: #c9c7c0;
+  --color-butter: #f1e7a6;
+  --color-alert: #a3261b;
+  --color-ok: #2f6b34;
+
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-frame: 34px;
+
+  --shadow-offset: 0 5px 0 0 var(--color-ink);
+  --shadow-offset-sm: 0 3px 0 0 var(--color-ink);
+  --shadow-soft: 0 18px 40px -18px rgb(17 17 17 / 0.35);
+
+  --ease-squish: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 120ms;
+  --duration-base: 220ms;
+  --duration-slow: 600ms;
+
+  --animate-waddle: waddle 0.9s ease-in-out infinite;
+  --animate-bob: bob 3.4s ease-in-out infinite;
+  --animate-blink: blink 5s steps(1) infinite;
+  --animate-fall-in: fall-in 0.9s var(--ease-squish) both;
+  --animate-shadow-pulse: shadow-pulse 3.4s ease-in-out infinite;
+  --animate-pop: pop 0.35s var(--ease-squish) both;
+  --animate-boil: boil 0.5s steps(1) infinite;
+
+  @keyframes waddle {
+    0%, 100% { transform: rotate(-4deg) translateY(0); }
+    50% { transform: rotate(4deg) translateY(-1.5px); }
+  }
+  @keyframes bob {
+    0%, 100% { transform: translateY(0) rotate(-14deg); }
+    50% { transform: translateY(10px) rotate(-11deg); }
+  }
+  @keyframes shadow-pulse {
+    0%, 100% { transform: scale(1); opacity: 0.85; }
+    50% { transform: scale(1.06); opacity: 1; }
+  }
+  @keyframes blink {
+    0%, 92%, 100% { transform: scaleY(1); }
+    94% { transform: scaleY(0.1); }
+  }
+  @keyframes fall-in {
+    from { transform: translateY(-40px) rotate(-3deg); opacity: 0; }
+    to { transform: translateY(0) rotate(0); opacity: 1; }
+  }
+  @keyframes pop {
+    from { transform: scale(0.85); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  @keyframes tut-drop {
+    0% { top: -30%; }
+    70% { top: 42%; }
+    100% { top: 42%; opacity: 0; }
+  }
+  @keyframes tut-grow {
+    0% { transform: translateX(-50%) scale(0.25); }
+    70% { transform: translateX(-50%) scale(1); }
+    100% { transform: translateX(-50%) scale(1); opacity: 0; }
+  }
+  @keyframes tut-slide {
+    0%, 100% { transform: translateX(-90%); }
+    50% { transform: translateX(-10%); }
+  }
+  @keyframes boil {
+    0% { filter: url(#rough-a); }
+    33% { filter: url(#rough-b); }
+    66% { filter: url(#rough-c); }
+  }
+}
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    corner-shape: squircle;
+    border-color: var(--color-ink);
+  }
+  .round,
+  .round::before,
+  .round::after {
+    corner-shape: round;
+  }
+
+  html {
+    background-color: var(--color-page);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    scroll-behavior: smooth;
+  }
+  body {
+    margin: 0;
+    min-height: 100svh;
+    background-color: var(--color-page);
+    font-family: var(--font-sans);
+    font-weight: 600;
+    overflow-x: hidden;
+  }
+  ::selection {
+    background: var(--color-butter);
+    color: var(--color-ink);
+  }
+  :focus-visible,
+  [data-force='focus'] {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 3px;
+  }
+  button,
+  [role='button'] {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+}
+
+@layer components {
+  /* Hand-drawn wobble on a line drawing (SVG filters live in <RoughDefs />). */
+  .rough {
+    filter: url(#rough-a);
+  }
+  .boil {
+    animation: var(--animate-boil);
+  }
+  .paper-grain {
+    background-color: var(--color-paper);
+    background-image: radial-gradient(rgb(17 17 17 / 0.035) 1px, transparent 1.2px);
+    background-size: 7px 7px;
+  }
+  /* A grid-and-halo stage behind the character art. The base colour comes from
+     the card (butter for allies, paper for enemies). */
+  .character-stage {
+    background-image:
+      radial-gradient(circle at 50% 42%, rgb(255 255 255 / 0.72) 0, transparent 62%),
+      repeating-linear-gradient(0deg, rgb(17 17 17 / 0.05) 0 1px, transparent 1px 26px),
+      repeating-linear-gradient(90deg, rgb(17 17 17 / 0.05) 0 1px, transparent 1px 26px);
+  }
+  .sprite-art {
+    image-rendering: pixelated;
+  }
+  .ink-link {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+  }
+  .ink-link:hover {
+    text-decoration-thickness: 3px;
+  }
+  .prose-doodle p {
+    margin: 0 0 1em;
+    line-height: 1.7;
+  }
+  .prose-doodle h2 {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: 1.75rem;
+    margin: 1.6em 0 0.4em;
+  }
+  .prose-doodle ul {
+    margin: 0 0 1em;
+    padding-left: 1.2em;
+    list-style: disc;
+    line-height: 1.7;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .boil {
+    animation: none;
+    filter: url(#rough-a);
+  }
+}

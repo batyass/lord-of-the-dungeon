@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="UnitData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/unit_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/units/blood_monster/walk.png" id="2_walk"]
+[ext_resource type="Texture2D" path="res://assets/sprites/units/blood_monster/attack.png" id="3_atk"]
+[ext_resource type="Texture2D" path="res://assets/sprites/units/blood_monster/death.png" id="4_dth"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"blood_monster"
+display_name = "Blood Monster"
+gold_cost = 135
+gold_bounty = 62
+spawn_cooldown = 4.5
+max_health = 420
+armor = 4
+move_speed = 36.0
+attack_damage = 52
+attack_range = 64
+attack_cooldown = 1.25
+texture_walk = ExtResource("2_walk")
+walk_frames = 8
+texture_attack = ExtResource("3_atk")
+attack_frames = 8
+texture_death = ExtResource("4_dth")
+death_frames = 4
+sprite_scale = Vector2(3.22, 3.22)
+sprite_offset_x = -7.9
+sprite_offset_y = -22.9

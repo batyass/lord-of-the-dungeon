@@ -1,0 +1,11 @@
+{
+  "hit_rate": 0.860759493670886,
+  "reaction_median": 0.311,
+  "reaction_p25": 0.179000000000002,
+  "reaction_p75": 0.475000000000001,
+  "reaction_samples": 149,
+  "sessions": 21,
+  "source": "scripted-playtest-fixed-ranged",
+  "switches": 158,
+  "switches_per_minute": 8.34517326798042
+}

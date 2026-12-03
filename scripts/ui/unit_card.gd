@@ -15,13 +15,25 @@ func _ready() -> void:
 	pressed.connect(_on_pressed)
 	Events.gold_changed.connect(_on_gold_changed)
 	
-	if unit_data:
-		name_label.text = unit_data.display_name
-		cost_label.text = str(unit_data.gold_cost) + "g"
-		max_cooldown = unit_data.spawn_cooldown
-	
 	hotkey_label.text = "[" + hotkey_text + "]"
+	_refresh()
+
+## Change l'unite invoquee par la carte (rosters par niveau).
+func set_unit_data(data: Resource) -> void:
+	unit_data = data
+	current_cooldown = 0.0
+	if is_node_ready():
+		_refresh()
+
+func _refresh() -> void:
+	if not unit_data:
+		return
+	name_label.text = unit_data.display_name
+	cost_label.text = str(unit_data.gold_cost) + "g"
+	max_cooldown = maxf(0.1, unit_data.spawn_cooldown)
 	cooldown_bar.visible = false
+	cooldown_bar.value = 0.0
+	_update_affordability()
 
 func _process(delta: float) -> void:
 	if current_cooldown > 0:

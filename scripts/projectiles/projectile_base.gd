@@ -6,6 +6,10 @@ var speed: float = 300.0
 var damage: int = 20
 var team: int = 0
 var lifetime: float = 3.0
+## Statut transporte jusqu'a l'impact (cf. UnitData.Status).
+var status_effect: int = 0
+var status_duration: float = 0.0
+var status_power: float = 0.0
 
 func _ready() -> void:
 	area_entered.connect(_on_area_entered)
@@ -43,6 +47,8 @@ func _check_hit(target: Node2D) -> void:
 			target.get_node("HealthComponent").take_damage(damage)
 		elif target.has_method("take_damage"):
 			target.take_damage(damage)
+		if status_effect != 0 and status_duration > 0.0 and target is UnitBase:
+			target.apply_status(status_effect, status_duration, status_power)
 		queue_free()
 
 func _draw() -> void:

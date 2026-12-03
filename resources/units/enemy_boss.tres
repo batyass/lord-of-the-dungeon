@@ -27,6 +27,6 @@ attack_frames = 6
 texture_death = ExtResource("4_dth")
 death_frames = 11
 sprite_scale = Vector2(1.5, 1.5)
-sprite_offset_y = -38.5
+sprite_offset_y = -54.4
 unit_color = Color(1, 1, 1, 1)
 size_radius = 30.0

@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="UnitData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/unit_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/units/werewolf/walk.png" id="2_walk"]
+[ext_resource type="Texture2D" path="res://assets/sprites/units/werewolf/attack.png" id="3_atk"]
+[ext_resource type="Texture2D" path="res://assets/sprites/units/werewolf/death.png" id="4_dth"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"frost_werewolf"
+display_name = "Frost Werewolf"
+gold_cost = 65
+gold_bounty = 30
+spawn_cooldown = 2.4
+max_health = 210
+armor = 2
+move_speed = 36.0
+attack_damage = 34
+attack_range = 56
+attack_cooldown = 1.0
+texture_walk = ExtResource("2_walk")
+walk_frames = 11
+texture_attack = ExtResource("3_atk")
+attack_frames = 6
+texture_death = ExtResource("4_dth")
+death_frames = 2
+sprite_scale = Vector2(0.8, 0.8)
+sprite_offset_x = 1.9
+sprite_offset_y = -51.2
+unit_color = Color(0.62, 0.78, 1, 1)

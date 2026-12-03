@@ -19,17 +19,37 @@ var stage_generation: int = 0
 
 const PHASE_DURATION := 32.0
 const MAX_LIVE_ENEMIES := 9
+
+# --- Niveaux de difficulté (pour les statistiques des ennemis) ---
+# Echelle etalonnee avec test/simulate_balance.gd (100 runs par configuration) :
+# chaque cran durcit les ennemis ET resserre l'economie, pour que les trois
+# difficultes se distinguent sur plusieurs axes a la fois et pas seulement sur
+# un point de bascule. Valeurs cibles : Normal ~75%, Difficile ~50%,
+# Impossible ~30% de victoires. Regenerer le rapport apres toute modification.
+const DIFFICULTY := {
+	0: {"health": 1.790, "damage": 1.500, "speed": 1.00, "interval": 0.472, "count": 1.286, "income": 1.0, "bounty": 0.78, "reward": 0.78},
+	1: {"health": 1.804, "damage": 1.523, "speed": 1.04, "interval": 0.4655, "count": 1.2925, "income": 1.0, "bounty": 0.70, "reward": 0.70},
+	2: {"health": 1.807, "damage": 1.532, "speed": 1.08, "interval": 0.464, "count": 1.294, "income": 1.0, "bounty": 0.62, "reward": 0.62}
+}
+
+# --- Revenus passifs ---
+# Les valeurs par niveau + difficulté vivent uniquement dans
+# EconomyManager.passive_income_config. Ne pas en dupliquer une copie ici :
+# deux tables différentes donnaient deux revenus différents en jeu.
+
+# Niveaux de difficulté
+const DIFFICULTY_NAMES := {
+	0: {"name": "Normal", "label": "Normal"},
+	1: {"name": "Difficile", "label": "Difficile"},
+	2: {"name": "Impossible", "label": "Impossible"}
+}
+
 const LEVEL_WAVES := {
 	1: [[7, 2, 0], [8, 4, 0], [10, 5, 0]],
-	2: [[8, 3, 0], [9, 6, 1], [11, 7, 1]],
-	3: [[9, 4, 0], [10, 7, 1], [13, 8, 1]]
+	2: [[8, 3, 0], [10, 7, 1], [12, 8, 1]],
+	3: [[10, 5, 0], [12, 9, 1], [15, 11, 2]]
 }
 const SPAWN_INTERVALS := {1: [3.2, 2.8, 2.4], 2: [2.9, 2.5, 2.2], 3: [2.6, 2.2, 1.9]}
-const DIFFICULTY := {
-	0: {"health": 1.65, "damage": 1.57, "speed": 1.155, "interval": 0.5875, "count": 1.31, "income": 0.695, "bounty": 0.715, "reward": 0.715},
-	1: {"health": 1.685, "damage": 1.63, "speed": 1.18, "interval": 0.565, "count": 1.35, "income": 0.65, "bounty": 0.70, "reward": 0.70},
-	2: {"health": 1.68, "damage": 1.60, "speed": 1.18, "interval": 0.60, "count": 1.32, "income": 0.65, "bounty": 0.70, "reward": 0.70}
-}
 
 var enemy_warrior_data: Resource
 var enemy_archer_data: Resource
@@ -48,12 +68,24 @@ var wave_subtitles = {
 }
 
 func _ready() -> void:
-	enemy_warrior_data = load("res://resources/units/enemy_warrior.tres")
-	enemy_archer_data = load("res://resources/units/enemy_archer.tres")
-	enemy_boss_data = load("res://resources/units/enemy_boss.tres")
 	Events.game_state_changed.connect(_on_game_state_changed)
 	Events.unit_died.connect(_on_unit_died)
 	start_level(1)
+
+## Charge le roster du niveau. Un roster incomplet retombe sur les unites
+## d'origine : sans melee ni ranged, la vague ne pourrait plus avancer.
+func _apply_enemy_roster(lvl: int) -> void:
+	var level: int = clampi(lvl, 1, 3)
+	var roster := UnitRosters.load_units(UnitRosters.ENEMY_BY_LEVEL.get(level, []))
+	if roster.size() < 3:
+		push_warning("WaveManager: roster ennemi incomplet au niveau %d, roster par defaut." % level)
+		roster = UnitRosters.load_units(UnitRosters.FALLBACK_ENEMY)
+	if roster.size() < 3:
+		push_warning("WaveManager: aucun roster ennemi utilisable, roster precedent conserve.")
+		return
+	enemy_warrior_data = roster[0]
+	enemy_archer_data = roster[1]
+	enemy_boss_data = roster[2]
 
 func _on_game_state_changed(_old_state: int, new_state: int) -> void:
 	if new_state == GameManager.GameState.PLAYING:
@@ -62,8 +94,6 @@ func _on_game_state_changed(_old_state: int, new_state: int) -> void:
 func start_level(lvl: int) -> void:
 	stage_generation += 1
 	is_wave_transitioning = false
-	if has_node("/root/EconomyManager"):
-		EconomyManager.reset_for_level()
 	if lvl == 1:
 		for enemy in get_tree().get_nodes_in_group("wave_enemy_units"):
 			if is_instance_valid(enemy):
@@ -71,6 +101,10 @@ func start_level(lvl: int) -> void:
 				enemy.queue_free()
 		live_enemy_count = 0
 	current_level = clamp(lvl, 1, 3)
+	_apply_enemy_roster(current_level)
+	# Reset apres avoir fixe le niveau : l'or de depart depend du niveau.
+	if has_node("/root/EconomyManager"):
+		EconomyManager.reset_for_level()
 	current_wave = 1
 	phase_timer = 0.0
 	ai_phase = 0
@@ -141,8 +175,18 @@ func _process(delta: float) -> void:
 		spawn_timer = 0.0
 		_spawn_next_enemy()
 
+## Surcharge d'etalonnage : vide en jeu. Elle permet a test/simulate_balance.gd
+## de tester une echelle de difficulte candidate a travers exactement le meme
+## chemin de lecture que le jeu, sans reecrire ce fichier entre deux essais.
+## DIFFICULTY reste la source de verite des valeurs livrees.
+var difficulty_override: Dictionary = {}
+
 func get_difficulty_value(key: String) -> float:
 	var difficulty_index: int = clampi(int(GlobalVariables.current_difficulty), 0, 2)
+	if difficulty_override.has(difficulty_index):
+		var override_row: Dictionary = difficulty_override[difficulty_index]
+		if override_row.has(key):
+			return float(override_row[key])
 	return float(DIFFICULTY[difficulty_index][key])
 
 func get_wave_composition(level: int, wave: int) -> Array:
@@ -170,12 +214,13 @@ func get_enemy_stat_multiplier(stat: String, level: int = -1) -> float:
 func get_meteor_damage(is_boss: bool = false, level: int = -1, difficulty: int = -1) -> int:
 	var lvl := clampi(current_level if level <= 0 else level, 1, 3)
 	var diff := clampi(int(GlobalVariables.current_difficulty) if difficulty < 0 and GlobalVariables and "current_difficulty" in GlobalVariables else (0 if difficulty < 0 else difficulty), 0, 2)
+	# Degats releves de 50% : un meteor doit vraiment vider un groupe d'ennemis.
 	if is_boss:
-		var base_boss := 80.0 + float(lvl) * 15.0
+		var base_boss := 120.0 + float(lvl) * 22.5
 		var boss_diff_mult := 1.0 + float(diff) * 0.15
 		return roundi(base_boss * boss_diff_mult)
 	else:
-		var base_regular := 60.0 + float(lvl) * 30.0
+		var base_regular := 90.0 + float(lvl) * 45.0
 		var diff_mult := 1.0 + float(diff) * 0.10
 		return roundi(base_regular * diff_mult)
 

@@ -4,49 +4,109 @@ Generated automatically via `test/simulate_balance.gd` on Godot 4.7.2.
 
 ## Summary of 9 Level x Difficulty Configurations
 
-| Level | Difficulty | Runs | Win Rate | Waves | Avg Battle (s) | Avg Wave (s) | Gold Earned | Residual Gold | Meteor Dmg (Reg/Boss) | Meteor CD | Meteor Casts | Player Spw/Lost | Enemy Spw/Killed | Softlocks |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | normal | 20 | 100% | 180 | 517.1 | 57.5 | 5659.1 | 91.7 | 90 / 95 | 22.0s | 20.7 | 97 / 17 | 174 / 174 | 0 |
-| 1 | hard | 20 | 55% | 99 | 312.0 | 57.6 | 3288.8 | 42.3 | 99 / 109 | 25.0s | 11.6 | 62 / 15 | 105 / 103 | 0 |
-| 1 | impossible | 20 | 25% | 56 | 204.7 | 60.1 | 1849.3 | 21.6 | 108 / 124 | 28.0s | 6.8 | 42 / 16 | 62 / 56 | 0 |
-| 2 | normal | 20 | 100% | 120 | 347.9 | 58.0 | 4187.6 | 85.3 | 120 / 110 | 24.0s | 13.1 | 74 / 15 | 127 / 127 | 0 |
-| 2 | hard | 20 | 70% | 90 | 285.8 | 59.6 | 3292.5 | 52.3 | 132 / 126 | 27.0s | 10.1 | 68 / 26 | 103 / 101 | 0 |
-| 2 | impossible | 20 | 20% | 29 | 138.5 | 62.4 | 1321.1 | 23.2 | 144 / 143 | 30.0s | 4.5 | 35 / 18 | 43 / 37 | 0 |
-| 3 | normal | 20 | 80% | 50 | 161.5 | 60.1 | 1915.8 | 78.8 | 150 / 125 | 26.0s | 6.2 | 46 / 20 | 60 / 58 | 0 |
-| 3 | hard | 20 | 80% | 50 | 160.7 | 60.1 | 1931.2 | 41.2 | 165 / 144 | 29.0s | 5.5 | 45 / 19 | 63 / 61 | 0 |
-| 3 | impossible | 20 | 25% | 28 | 134.1 | 67.7 | 1340.1 | 20.1 | 180 / 163 | 32.0s | 4.3 | 39 / 24 | 45 / 39 | 0 |
+| Level | Difficulty | Runs | Win Rate | Avg Base HP | Waves | Avg Battle (s) | Avg Wave (s) | Gold Earned | Residual Gold | Meteor Dmg (Reg/Boss) | Meteor CD | Meteor Casts | Player Spw/Lost | Enemy Spw/Killed | Softlocks |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | normal | 100 | 100% | 2405 | 900 | 961.7 | 106.9 | 21327.2 | 330.2 | 135 / 143 | 22.0s | 36.0 | 215 / 14 | 192 / 192 | 0 |
+| 1 | hard | 100 | 100% | 2324 | 900 | 844.8 | 93.9 | 17261.1 | 199.1 | 149 / 164 | 25.0s | 29.0 | 179 / 17 | 194 / 194 | 0 |
+| 1 | impossible | 100 | 100% | 2039 | 900 | 836.2 | 92.9 | 15662.8 | 166.5 | 162 / 185 | 28.0s | 26.9 | 172 / 19 | 194 / 194 | 0 |
+| 2 | normal | 100 | 100% | 2278 | 600 | 728.4 | 121.4 | 17399.0 | 252.0 | 180 / 165 | 24.0s | 26.0 | 157 / 12 | 146 / 146 | 0 |
+| 2 | hard | 100 | 99% | 1946 | 594 | 627.0 | 105.5 | 13947.6 | 166.5 | 198 / 190 | 27.0s | 21.4 | 133 / 16 | 147 / 147 | 0 |
+| 2 | impossible | 100 | 80% | 1403 | 480 | 513.0 | 104.1 | 10500.5 | 148.4 | 216 / 215 | 30.0s | 16.4 | 110 / 16 | 121 / 120 | 0 |
+| 3 | normal | 100 | 100% | 2450 | 300 | 420.6 | 140.2 | 10780.7 | 168.4 | 225 / 188 | 26.0s | 14.9 | 87 / 6 | 83 / 83 | 0 |
+| 3 | hard | 100 | 98% | 2310 | 294 | 349.8 | 118.5 | 8483.4 | 138.9 | 248 / 216 | 29.0s | 11.8 | 72 / 7 | 83 / 83 | 0 |
+| 3 | impossible | 100 | 91% | 1950 | 273 | 325.4 | 117.2 | 7316.6 | 139.1 | 270 / 244 | 32.0s | 10.2 | 66 / 8 | 78 / 77 | 0 |
 
 ## Win Rates and Metrics by Difficulty Mode
 
 | Difficulty | Runs | Wins | Losses | Win Rate | Target Range | Status | Avg Battle (s) | Avg Wave (s) | Avg Gold Earned | Avg Residual Gold |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Normal | 60 | 56 | 4 | 93.3% | 85-95% | **PASS** | 342.2 | 58.0 | 3920.8 | 85.3 |
-| Hard | 60 | 41 | 19 | 68.3% | 60-75% | **PASS** | 252.9 | 58.9 | 2837.5 | 45.3 |
-| Impossible | 60 | 14 | 46 | 23.3% | 15-30% | **PASS** | 159.1 | 62.6 | 1503.5 | 21.6 |
+| Normal | 300 | 300 | 0 | 100.0% | 65-85% | **FAIL** | 703.6 | 117.3 | 16502.3 | 250.2 |
+| Hard | 300 | 297 | 3 | 99.0% | 40-60% | **FAIL** | 607.2 | 101.8 | 13230.7 | 168.2 |
+| Impossible | 300 | 271 | 29 | 90.3% | 20-40% | **FAIL** | 558.2 | 100.2 | 11160.0 | 151.3 |
+
+**Ordering:** Normal 100.0% > Hard 99.0% > Impossible 90.3% (gaps 1.0 / 8.7, minimum 10) -> FAIL
+
+**Balance gate:** FAIL (0/3 difficulties in band, ordering FAIL)
+
+Out of band: Normal 100.0% (target 65-85%), Hard 99.0% (target 40-60%), Impossible 90.3% (target 20-40%)
 
 ## Difficulty Metrics & Calibrations
 
-| Difficulty | Health Mult | Damage Mult | Speed Mult | Spawn Interval | Wave Count Mult | Income Rate | Kill Bounty | Clear Reward |
-|---|---|---|---|---|---|---|---|---|
-| Normal | 1.650x | 1.570x | 1.155x | 0.588x | 1.310x | 0.695x | 0.715x | 0.715x |
-| Hard | 1.685x | 1.630x | 1.180x | 0.565x | 1.350x | 0.650x | 0.700x | 0.700x |
-| Impossible | 1.680x | 1.600x | 1.180x | 0.600x | 1.320x | 0.650x | 0.700x | 0.700x |
+| Difficulty | Enemy health | Enemy damage | Speed | Spawn interval | Wave size | Kill bounty | Clear reward | Passive income (L1/L2/L3) | Passive income (L1/L2/L3) vs Normal |
+|---|---|---|---|---|---|---|---|---|---|
+| Normal | 1.790x | 1.500x | 1.00x | 0.472x | 1.286x | 0.780x | 0.780x | 12 / 15 / 18 g/s | 1.00x / 1.00x / 1.00x |
+| Hard | 1.804x | 1.523x | 1.04x | 0.466x | 1.292x | 0.700x | 0.700x | 10 / 13 / 16 g/s | 0.83x / 0.87x / 0.89x |
+| Impossible | 1.807x | 1.532x | 1.08x | 0.464x | 1.294x | 0.620x | 0.620x | 9 / 12 / 15 g/s | 0.75x / 0.80x / 0.83x |
+
+- **Enemy columns** are multipliers applied by `WaveManager.get_enemy_stat_multiplier()` to the unit resources: a lower **spawn interval** means enemies arrive faster, a higher **wave size** means more enemies per wave.
+- **Kill bounty** and **clear reward** multiply each unit's `gold_bounty` and the wave / level clear bonus. They are the difficulty's grip on the player's income from kills, not from time.
+- **Passive income** is gold per second from `EconomyManager.passive_income_config`, per level (L1 / L2 / L3) and per difficulty; the last column expresses it relative to Normal.
+- **Starting gold** is per level and **identical on all three difficulties**: L1=100g L2=190g L3=280g  (`EconomyManager.STARTING_GOLD_BY_LEVEL`). It is not a difficulty knob, but it sets how much army a level's opening can buy, which is what decides a fresh level 2 or 3 campaign.
+
+Read the table by column: between neighbouring difficulties the enemy multipliers step by 0.1-4.0%, while the economy steps by 6.2-16.7% per step (Impossible keeps 75-83% of Normal's passive income). That is not an oversight: the response to enemy stats is steep, so a bigger stat step would take a difficulty from ~100% to ~0%, and the economy is where most of the separation between the three difficulties lives (see the calibration section above).
+
+## How this ladder was calibrated
+
+The three difficulties move on every axis at once: enemy health, damage, spawn rate and
+wave size, kill bounty, clear reward, passive income, and the starting gold of levels 2
+and 3 (a fresh campaign at level 2 or 3 starts with no army, so its starting gold is
+what makes those levels survivable at all).
+
+The win-rate response to enemy health is steep in this model - roughly 30 points of win
+rate per 1% of health near the bands - so the stat steps between neighbouring
+difficulties are deliberately small and the economy carries the rest of the gap.
+Larger stat steps push a difficulty straight from ~100% to ~0%, which is why the
+calibration is narrow: changing one unit's numbers can move a difficulty out of band,
+so re-run this script after any combat change.
+
+The ladder was searched with `BALANCE_TUNING` / `BALANCE_RUNS` (see the script header)
+at 100 runs per configuration, then copied into `WaveManager.DIFFICULTY`,
+`EconomyManager.passive_income_config` and `EconomyManager.STARTING_GOLD_BY_LEVEL`, so
+this report measures the tables the game actually ships.
+
+## Lane discipline: assumption and sensitivity
+
+The bot keeps one selected lane (the HUD defaults to Mid) and leaves it only after
+noticing a lane that should be covered, so it models a player who is sometimes
+distracted. Settings: 0.86 switch chance per look, 0.18-0.48s reaction, 3-8s of
+distraction after a missed look, checked every 0.25s.
+
+**Where the numbers come from:** measured: scripted-playtest-fixed-ranged, 21 sessions, 158 switches, 149 reaction samples.
+Telemetry is recorded by the game itself (LaneTelemetry) and turned into a hit rate
+and reaction quantiles by `test/analyze_lane_telemetry.gd`; `test/scripted_playtest.gd`
+plays the real battle scene under human input limits to produce a session. Without a
+summary file the fallback assumption is used and the console says so.
+
+The sweep below is a sensitivity study of that parameter, not its calibration:
+
+| LANE_DISCIPLINE | Runs/config | Normal | Hard | Impossible |
+|---|---|---|---|---|
+| 0.75 | 100 | 100.0% | 100.0% | 100.0% |
+| 0.50 | 100 | 99.0% | 98.7% | 95.0% |
+| 0.25 | 100 | 92.3% | 87.0% | 71.7% |
+| 0.10 | 100 | 68.3% | 45.7% | 30.0% |
+
+Sensitivity across that sweep (points of win rate per 0.1 of discipline): Normal -4.9, Hard -8.4, Impossible -10.8. Impossible moves 2.2x as much as Normal, so the same lane lapse costs far more there; the top difficulty is where a discipline assumption bites hardest.
+
+The last step (0.25 -> 0.86) is 3.3x / 3.3x / 2.6x steeper than the sweep average (Normal/Hard/Impossible): the curve is flat down to 0.25 and steep below it, so the chosen value sits on the sensitive part. Treat it as a hypothesis to be measured in a playtest, not as a calibrated constant.
+
+**Bands come from intent, not from the measurement.** Centres: Normal 75%, Hard 50%, Impossible 30%; tolerance +/-10 points (about two standard errors at 100 runs per configuration); plus a required 10-point gap between neighbouring difficulties. A difficulty that sits inside its band only because the mean moved is not a pass: the
+gate also checks the ordering and the gaps.
 
 ## Verdict
 
-- Status: **PASS**
-- All 9 combinations (Level 1..3 x Normal/Hard/Impossible) simulated cleanly and terminated within allowed time bounds.
-- Softlocks detected: **0**
-- Stuck campaigns: **0**
-- Special Attack (Meteor) dynamic scaling successfully validated across all levels and difficulties.
+- Status: **FAIL**
+- Balance gate: **FAIL** - 0/3 difficulties inside their target band, Normal > Hard > Impossible ordering FAIL.
+- Runtime: **OK** - 0 failing configurations, 0 softlocks, 0 stuck campaigns across 900 runs.
+- Exit code is 1 while either line above says FAIL (the script exits 1 on a gate failure or a runtime failure).
 
 ## Simulation Details
 
-- **Special Attack (Meteor)**: Dynamic scaling calibrated via `WaveManager.get_meteor_damage` and `WaveManager.get_meteor_cooldown`.
-  - Level 1: Regular 90-108 dmg, Boss 95-124 dmg, Cooldown 22s-28s.
-  - Level 2: Regular 120-144 dmg, Boss 110-143 dmg, Cooldown 24s-30s.
-  - Level 3: Regular 150-180 dmg, Boss 125-163 dmg, Cooldown 26s-32s.
+- **Special Attack (Meteor)**: damage and cooldown read from `WaveManager.get_meteor_damage` / `get_meteor_cooldown`.
+  - Level 1: Regular 135 dmg, Boss 143 dmg at Normal, 22s cooldown.
+  - Level 2: Regular 180 dmg, Boss 165 dmg at Normal, 24s cooldown.
+  - Level 3: Regular 225 dmg, Boss 188 dmg at Normal, 26s cooldown.
 - **Combat & Lane Clash**: Data-driven unit combat stats loaded directly from `.tres` resources (Golem, Skeleton, Bat vs Crusader Knight, Archer, King Boss).
 - **Human Reaction & Decision Modeling**: Bot models realistic perception delays (0.45s min reaction after unit affordability; 1.2s-2.2s wave start delay), unit spawn cooldown checks, input pacing (0.35s-0.65s), decision intervals (0.35s-1.2s), tactical defense / saving strategies, and 0.5s-1.2s reaction delay before Special Attack (Meteor) triggers.
 - **Wave Progression & Difficulty Scaling**: Driven by `WaveManager` composition matrices and stat multipliers.
-- **Economy**: Passive base rate (3.0g/s scaled by difficulty income multiplier) plus wave clear rewards.
+- **Economy**: passive income read from `EconomyManager.passive_income_config` (level x difficulty, 9-18g/s) plus kill bounties and wave clear rewards; starting gold from `EconomyManager.STARTING_GOLD_BY_LEVEL`.

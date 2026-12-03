@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="UnitData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/unit_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/units/knight_vanguard/walk.png" id="2_walk"]
+[ext_resource type="Texture2D" path="res://assets/sprites/units/knight_vanguard/attack.png" id="3_atk"]
+[ext_resource type="Texture2D" path="res://assets/sprites/units/knight_vanguard/death.png" id="4_dth"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"enemy_vanguard"
+display_name = "Vanguard Knight"
+gold_cost = 40
+gold_bounty = 20
+spawn_cooldown = 2.0
+max_health = 135
+armor = 2
+move_speed = 34
+attack_damage = 23
+attack_range = 52
+attack_cooldown = 1.0
+texture_walk = ExtResource("2_walk")
+walk_frames = 8
+texture_attack = ExtResource("3_atk")
+attack_frames = 5
+texture_death = ExtResource("4_dth")
+death_frames = 6
+sprite_scale = Vector2(1.25, 1.25)
+sprite_offset_x = 38.8
+sprite_offset_y = -72.0

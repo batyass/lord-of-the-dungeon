@@ -2,6 +2,7 @@ extends Node
 
 # --- Economy Signals ---
 signal gold_changed(team: int, new_amount: int, delta: int)
+signal difficulty_changed(diff_name: String)
 
 # --- Unit Lifecycle Signals ---
 signal unit_spawn_requested(unit_data_res: Resource, team: int)
