@@ -1,4 +1,4 @@
-import { Expand, ExternalLink, Play, RotateCcw } from 'lucide-react'
+import { Expand, ExternalLink, Minimize, Play, RotateCcw } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
 import { GAME_URL, INTRO_VIDEO, play } from '../content'
@@ -24,6 +24,8 @@ export function GameEmbed() {
   const [phase, setPhase] = useState<Phase>('idle')
   const [error, setError] = useState('')
   const [run, setRun] = useState(0)
+  /** The frame covers the page itself: the fallback where fullscreen is refused. */
+  const [cinema, setCinema] = useState(false)
   const stageRef = useRef<HTMLDivElement>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
 
@@ -48,12 +50,29 @@ export function GameEmbed() {
         setStatus('idle')
         setError('')
         setRun((n) => n + 1)
+        setCinema(false)
         if (document.fullscreenElement) void document.exitFullscreen().catch(() => {})
       }
     }
     window.addEventListener('message', onMessage)
     return () => window.removeEventListener('message', onMessage)
   }, [])
+
+  // Cover mode covers the page, so the page must not scroll behind it, and
+  // Escape or the close button brings it back.
+  useEffect(() => {
+    if (!cinema) return
+    const previous = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setCinema(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => {
+      document.body.style.overflow = previous
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [cinema])
 
   const start = () => {
     setStatus('loading')
@@ -93,10 +112,22 @@ export function GameEmbed() {
       void document.exitFullscreen()
       return
     }
-    // iOS refuses fullscreen on anything but a video, so the request can fail;
-    // the page then keeps the frame in place instead of showing an error.
+    if (cinema) {
+      setCinema(false)
+      return
+    }
+    // iPhone and iPad refuse fullscreen on anything but a video. When the
+    // request is missing, fails or does nothing, the frame covers the page
+    // instead, so the button works on every phone.
     const request = stage.requestFullscreen?.()
-    if (request) void request.catch(() => {})
+    if (!request) {
+      setCinema(true)
+      return
+    }
+    void request.catch(() => setCinema(true))
+    window.setTimeout(() => {
+      if (!document.fullscreenElement) setCinema(true)
+    }, 600)
   }
 
   const running = phase !== 'idle'
@@ -105,8 +136,23 @@ export function GameEmbed() {
     <div className="flex flex-col gap-3">
       <div
         ref={stageRef}
-        className="relative aspect-video w-full flex-auto overflow-hidden rounded-[var(--radius-lg)] border-[3.5px] border-ink bg-ink shadow-[var(--shadow-offset)]"
+        className={cx(
+          'overflow-hidden bg-ink',
+          cinema
+            ? 'fixed inset-0 z-50 h-[100dvh] w-screen'
+            : 'relative aspect-video w-full flex-auto rounded-[var(--radius-lg)] border-[3.5px] border-ink shadow-[var(--shadow-offset)]',
+        )}
       >
+        {cinema && (
+          <button
+            type="button"
+            onClick={() => setCinema(false)}
+            aria-label="Leave the full screen"
+            className="absolute top-3 right-3 z-40 inline-flex size-12 items-center justify-center rounded-full border-2 border-white/35 bg-ink/85 text-white"
+          >
+            <Minimize className="size-5" strokeWidth={2.75} />
+          </button>
+        )}
         <video
           ref={videoRef}
           src={INTRO_VIDEO}
