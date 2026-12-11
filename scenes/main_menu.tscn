@@ -1,17 +1,15 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scenes/main_menu.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://scenes/ui/menu_backdrop.tscn" id="2_backdrop"]
 [ext_resource type="LabelSettings" path="res://UI/menu_title.tres" id="3_title"]
 [ext_resource type="LabelSettings" path="res://UI/menu_kicker.tres" id="4_kicker"]
 [ext_resource type="LabelSettings" path="res://UI/menu_subtitle.tres" id="5_subtitle"]
-[ext_resource type="LabelSettings" path="res://UI/menu_muted.tres" id="6_muted"]
 [ext_resource type="PackedScene" path="res://scenes/ui/menu_button.tscn" id="7_button"]
 [ext_resource type="PackedScene" path="res://scenes/ui/menu_veil.tscn" id="8_veil"]
 [ext_resource type="PackedScene" path="res://scenes/ui/menu_frame.tscn" id="9_frame"]
 [ext_resource type="LabelSettings" path="res://UI/menu_hint.tres" id="10_hint"]
 [ext_resource type="Script" path="res://scripts/ui/logo_eye.gd" id="11_eye"]
-[ext_resource type="LabelSettings" path="res://UI/menu_mark.tres" id="12_mark"]
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -170,36 +168,6 @@ color = Color(0.847, 0.659, 0.357, 0.5)
 layout_mode = 2
 text = "ESC   BACK"
 label_settings = ExtResource("10_hint")
-
-[node name="Mark" type="Label" parent="."]
-layout_mode = 1
-anchors_preset = 2
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = 96.0
-offset_top = -56.0
-offset_right = 336.0
-offset_bottom = -34.0
-grow_vertical = 0
-text = "LORD OF THE DUNGEON"
-label_settings = ExtResource("12_mark")
-
-[node name="Version" type="Label" parent="."]
-layout_mode = 1
-anchors_preset = 3
-anchor_left = 1.0
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -160.0
-offset_top = -56.0
-offset_right = -96.0
-offset_bottom = -34.0
-grow_horizontal = 0
-grow_vertical = 0
-text = "v1.4.0"
-label_settings = ExtResource("6_muted")
-horizontal_alignment = 2
 
 [connection signal="pressed" from="Center/MainColumn/MenuRow/BtnPlay" to="." method="_on_play_pressed"]
 [connection signal="pressed" from="Center/MainColumn/MenuRow/BtnOptions" to="." method="_on_options_pressed"]
