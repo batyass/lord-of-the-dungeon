@@ -1,22 +1,31 @@
 import { Expand, ExternalLink, Play, RotateCcw } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
-import { GAME_URL, play } from '../content'
+import { GAME_URL, INTRO_VIDEO, play } from '../content'
+import { cx } from '../lib/cx'
 import { Button, ButtonAnchor, IconButton } from './Button'
 import { Tag } from './UI'
 
 type Status = 'idle' | 'loading' | 'ready' | 'error'
+/** idle: the poster. intro: the film is playing. game: the frame is on show. */
+type Phase = 'idle' | 'intro' | 'game'
 
 /**
  * The real Godot Web export, mounted on demand from the host that stores the
  * large build (see GAME_URL). The build is ~180 MB, so the frame only exists
  * after the visitor asks for it, and it posts `ltd:ready` once the engine runs.
+ *
+ * The intro film is mounted from the start and started from the click (so the
+ * browser lets it play with sound). It runs over the frame while the build
+ * downloads behind it, which hides the first load instead of showing a spinner.
  */
 export function GameEmbed() {
   const [status, setStatus] = useState<Status>('idle')
+  const [phase, setPhase] = useState<Phase>('idle')
   const [error, setError] = useState('')
   const [run, setRun] = useState(0)
   const stageRef = useRef<HTMLDivElement>(null)
+  const videoRef = useRef<HTMLVideoElement>(null)
 
   useEffect(() => {
     const origin = new URL(GAME_URL, window.location.href).origin
@@ -30,6 +39,16 @@ export function GameEmbed() {
       } else if (data.type === 'ltd:error') {
         setStatus('error')
         setError(String(data.message ?? '').slice(0, 180) || 'The game build could not start.')
+      } else if (data.type === 'ltd:quit') {
+        // Quit from the game's menu: a browser cannot close its tab, so the
+        // build asks us to take it down. Dropping the frame stops its audio
+        // and canvas and puts the page back on the load card.
+        videoRef.current?.pause()
+        setPhase('idle')
+        setStatus('idle')
+        setError('')
+        setRun((n) => n + 1)
+        if (document.fullscreenElement) void document.exitFullscreen().catch(() => {})
       }
     }
     window.addEventListener('message', onMessage)
@@ -39,11 +58,28 @@ export function GameEmbed() {
   const start = () => {
     setStatus('loading')
     setError('')
+    const video = videoRef.current
+    if (!video) {
+      setPhase('game')
+      return
+    }
+    // Called straight from the click, so sound is allowed; the iframe below
+    // loads while the film runs.
+    setPhase('intro')
+    video.currentTime = 0
+    void video.play().catch(() => setPhase('game'))
+  }
+
+  const endIntro = () => {
+    videoRef.current?.pause()
+    setPhase('game')
   }
 
   const restart = () => {
+    videoRef.current?.pause()
     setStatus('loading')
     setError('')
+    setPhase('game')
     setRun((n) => n + 1)
   }
 
@@ -54,7 +90,7 @@ export function GameEmbed() {
     else void stage.requestFullscreen?.()
   }
 
-  const running = status === 'ready' || status === 'loading' || status === 'error'
+  const running = phase !== 'idle'
 
   return (
     <div className="flex flex-col gap-3">
@@ -62,6 +98,22 @@ export function GameEmbed() {
         ref={stageRef}
         className="relative aspect-video w-full flex-auto overflow-hidden rounded-[var(--radius-lg)] border-[3.5px] border-ink bg-ink shadow-[var(--shadow-offset)]"
       >
+        <video
+          ref={videoRef}
+          src={INTRO_VIDEO}
+          preload="auto"
+          playsInline
+          aria-hidden={phase !== 'intro'}
+          onEnded={() => phase === 'intro' && endIntro()}
+          /* A failed film must never start the build on its own, so only an
+             error during the intro falls through to the frame. */
+          onError={() => phase === 'intro' && endIntro()}
+          className={cx(
+            'absolute inset-0 z-30 h-full w-full bg-ink object-cover transition-opacity duration-500',
+            phase === 'intro' ? 'opacity-100' : 'pointer-events-none opacity-0',
+          )}
+        />
+
         {running ? (
           <>
             <iframe
@@ -72,7 +124,7 @@ export function GameEmbed() {
               allow="autoplay; fullscreen; gamepad"
               allowFullScreen
             />
-            {status !== 'ready' && (
+            {phase === 'game' && status !== 'ready' && (
               <div className="absolute inset-0 grid place-items-center bg-ink p-4 text-center text-white">
                 {status === 'error' ? (
                   <div className="flex max-w-md flex-col items-center gap-3">
@@ -103,7 +155,21 @@ export function GameEmbed() {
               <Button size="lg" className="mt-6" onClick={start} icon={<Play className="size-4" strokeWidth={3} />}>
                 {play.load}
               </Button>
-              <p className="mt-4 text-[0.8125rem] text-graphite">{play.controlsNote}</p>
+            </div>
+          </div>
+        )}
+
+        {phase === 'intro' && (
+          <div className="absolute inset-0 z-40 flex flex-col justify-end bg-gradient-to-t from-ink/95 via-ink/15 to-transparent p-4">
+            <div className="flex items-end justify-between gap-3">
+              <p className="font-display text-[1.25rem] leading-none font-black text-white">{play.introTitle}</p>
+              <button
+                type="button"
+                onClick={endIntro}
+                className="shrink-0 text-[0.75rem] font-extrabold text-white/55 underline decoration-white/25 underline-offset-4 transition-colors hover:text-white hover:decoration-white/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              >
+                {play.skipIntro}
+              </button>
             </div>
           </div>
         )}
@@ -123,7 +189,9 @@ export function GameEmbed() {
           <IconButton aria-label="Game status" tone="ghost" disabled className="size-8">
             <span className={status === 'ready' ? 'block size-2.5 rounded-full bg-ok' : status === 'error' ? 'block size-2.5 rounded-full bg-alert' : 'block size-2.5 rounded-full bg-pencil'} />
           </IconButton>
-          <span className="text-[0.8125rem] font-extrabold text-graphite">{status === 'ready' ? play.loaded : status === 'error' ? 'Stopped' : play.sizeNote}</span>
+          <span className="text-[0.8125rem] font-extrabold text-graphite">
+            {phase === 'intro' ? play.introNote : status === 'ready' ? play.loaded : status === 'error' ? 'Stopped' : play.sizeNote}
+          </span>
         </span>
       </div>
     </div>

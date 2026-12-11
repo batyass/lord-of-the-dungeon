@@ -1,23 +1,18 @@
-[gd_scene format=3 uid="uid://cilpcvlubfvvv"]
+[gd_scene load_steps=11 format=3]
 
-[ext_resource type="Script" path="res://scenes/extra_screen.gd" id="1_0txj3"]
-[ext_resource type="PackedScene" uid="uid://dwx7knn8q5clv" path="res://scenes/menu_parallax_background.tscn" id="2_8ot5c"]
-[ext_resource type="Texture2D" uid="uid://uvpi7jdm340p" path="res://age of war sprites/original_drawing.png" id="2_gwqsb"]
-[ext_resource type="LabelSettings" uid="uid://chnsy2dt5a4rw" path="res://UI/title_text.tres" id="3_4nshv"]
-[ext_resource type="LabelSettings" uid="uid://bq7rf2ulwh2gg" path="res://UI/regular_text.tres" id="4_gdfuu"]
-[ext_resource type="Shader" path="res://shaders/image_effects.gdshader" id="4_p6qtx"]
-[ext_resource type="PackedScene" uid="uid://0fkoqk68ht8c" path="res://scenes/ui/menu_button.tscn" id="4_ws257"]
-[ext_resource type="Script" path="res://scripts/image_tilt_effect.gd" id="6_7vy32"]
+[ext_resource type="Script" path="res://scenes/extra_screen.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/ui/menu_backdrop.tscn" id="2_backdrop"]
+[ext_resource type="Texture2D" path="res://age_of_war_sprites/original_drawing.png" id="3_drawing"]
+[ext_resource type="Shader" path="res://shaders/image_effects.gdshader" id="4_shader"]
+[ext_resource type="LabelSettings" path="res://UI/title_text.tres" id="5_title"]
+[ext_resource type="LabelSettings" path="res://UI/regular_text.tres" id="6_body"]
+[ext_resource type="PackedScene" path="res://scenes/ui/menu_button.tscn" id="7_button"]
+[ext_resource type="StyleBox" path="res://UI/menu_panel.tres" id="8_panel"]
+[ext_resource type="Script" path="res://scripts/image_tilt_effect.gd" id="9_tilt"]
+[ext_resource type="PackedScene" path="res://scenes/ui/menu_frame.tscn" id="10_frame"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_mipt4"]
-bg_color = Color(1, 1, 1, 0.72549)
-corner_radius_top_left = 32
-corner_radius_top_right = 32
-corner_radius_bottom_right = 32
-corner_radius_bottom_left = 32
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_t6bcp"]
-shader = ExtResource("4_p6qtx")
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_tilt"]
+shader = ExtResource("4_shader")
 shader_parameter/mouse_pos = Vector2(0.365, 0.405)
 shader_parameter/card_size = Vector2(743, 555)
 shader_parameter/tilt_strength = 0.5
@@ -34,63 +29,52 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_0txj3")
+script = ExtResource("1_script")
 
-[node name="ParallaxBackground" parent="." instance=ExtResource("2_8ot5c")]
-
-[node name="Panel" type="Panel" parent="."]
+[node name="MenuBackdrop" parent="." instance=ExtResource("2_backdrop")]
 layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
-anchor_bottom = 1.0
-offset_left = -414.0
-offset_top = -582.0
-offset_right = 414.0
-offset_bottom = -82.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_mipt4")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="Panel"]
+[node name="MenuFrame" parent="." instance=ExtResource("10_frame")]
+layout_mode = 1
+
+[node name="CenterContainer" type="CenterContainer" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 19.0
-offset_top = -6.0
-offset_right = -19.0
-offset_bottom = 5.0
 grow_horizontal = 2
 grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="CenterContainer"]
+custom_minimum_size = Vector2(860, 560)
+layout_mode = 2
+theme_override_styles/panel = ExtResource("8_panel")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer/Panel"]
+layout_mode = 2
 alignment = 1
+theme_override_constants/separation = 8
 
-[node name="Title" type="Label" parent="Panel/VBoxContainer"]
+[node name="Title" type="Label" parent="CenterContainer/Panel/VBoxContainer"]
 layout_mode = 2
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 5
-theme_override_font_sizes/font_size = 40
-text = "Extras:"
-label_settings = ExtResource("3_4nshv")
+text = "Extras"
+label_settings = ExtResource("5_title")
 horizontal_alignment = 1
 
-[node name="Label" type="Label" parent="Panel/VBoxContainer"]
+[node name="Label" type="Label" parent="CenterContainer/Panel/VBoxContainer"]
 layout_mode = 2
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 5
 text = "Here is a sweet drawing Louissi made for the knight:"
-label_settings = ExtResource("4_gdfuu")
+label_settings = ExtResource("6_body")
 horizontal_alignment = 1
 
-[node name="Control" type="Control" parent="Panel/VBoxContainer"]
-custom_minimum_size = Vector2(0, 339)
+[node name="Control" type="Control" parent="CenterContainer/Panel/VBoxContainer"]
+custom_minimum_size = Vector2(0, 380)
 layout_mode = 2
 size_flags_vertical = 3
+clip_contents = true
 
-[node name="OriginalDrawing" type="TextureRect" parent="Panel/VBoxContainer/Control"]
-z_index = 1
-material = SubResource("ShaderMaterial_t6bcp")
+[node name="OriginalDrawing" type="TextureRect" parent="CenterContainer/Panel/VBoxContainer/Control"]
+material = SubResource("ShaderMaterial_tilt")
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -105,17 +89,17 @@ grow_horizontal = 2
 grow_vertical = 2
 scale = Vector2(0.6, 0.6)
 pivot_offset = Vector2(371, 277)
-texture = ExtResource("2_gwqsb")
-script = ExtResource("6_7vy32")
+texture = ExtResource("3_drawing")
+script = ExtResource("9_tilt")
 zoom_start = Vector2(0.6, 0.6)
 zoom_speed = 3.0
 
-[node name="BtnReturn" parent="Panel/VBoxContainer" instance=ExtResource("4_ws257")]
+[node name="BtnReturn" parent="CenterContainer/Panel/VBoxContainer" instance=ExtResource("7_button")]
+custom_minimum_size = Vector2(240, 44)
 layout_mode = 2
-text = "Click here to return to the menu"
-show_hover_pointer = true
-dark = true
+text = "Back"
+font_size = 20
 
-[connection signal="mouse_entered" from="Panel/VBoxContainer/Control/OriginalDrawing" to="Panel/VBoxContainer/Control/OriginalDrawing" method="_on_mouse_entered"]
-[connection signal="mouse_exited" from="Panel/VBoxContainer/Control/OriginalDrawing" to="Panel/VBoxContainer/Control/OriginalDrawing" method="_on_mouse_exited"]
-[connection signal="pressed" from="Panel/VBoxContainer/BtnReturn" to="." method="_on_button_pressed"]
+[connection signal="mouse_entered" from="CenterContainer/Panel/VBoxContainer/Control/OriginalDrawing" to="CenterContainer/Panel/VBoxContainer/Control/OriginalDrawing" method="_on_mouse_entered"]
+[connection signal="mouse_exited" from="CenterContainer/Panel/VBoxContainer/Control/OriginalDrawing" to="CenterContainer/Panel/VBoxContainer/Control/OriginalDrawing" method="_on_mouse_exited"]
+[connection signal="pressed" from="CenterContainer/Panel/VBoxContainer/BtnReturn" to="." method="_on_button_pressed"]

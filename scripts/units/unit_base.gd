@@ -161,6 +161,20 @@ func _physics_process(delta: float) -> void:
 		State.WALK:
 			_set_facing(facing_direction >= 0.0)
 			velocity.x = facing_direction * _walk_speed() * _move_speed_mult()
+			# L'allie devant soi tient sa place : on attend derriere lui au lieu
+			# de se superposer a lui. Apres BLOCKED_GIVE_UP secondes, on avance
+			# quand meme : un embouteillage ne doit jamais figer une vague.
+			_ignore_ally_time = maxf(0.0, _ignore_ally_time - delta)
+			if _ignore_ally_time <= 0.0 and _ally_ahead() != null:
+				velocity.x = 0.0
+				if _anti_jam_enabled():
+					_blocked_time += delta
+					if _blocked_time >= BLOCKED_GIVE_UP:
+						_blocked_time = 0.0
+						_ignore_ally_time = BLOCKED_IGNORE_TIME
+				_hold_walk_pose()
+			else:
+				_blocked_time = 0.0
 			move_and_slide()
 			_update_depth_sort()
 		State.IDLE:
@@ -194,6 +208,51 @@ func _reached_opposing_base() -> bool:
 ## lieu de continuer a avancer (l'ancien +20 px faisait frapper dans le vide).
 func _engage_distance(range_dist: float) -> float:
 	return maxf(range_dist, 24.0)
+
+## Ecart minimal entre deux allies de la meme voie. Sans lui, les unites d'une
+## meute s'empilent au pixel pres : une seule silhouette (et une seule barre de
+## vie) represente plusieurs loups, et la mort de celui du dessous passe
+## inapercue sous les autres qui continuent de frapper.
+const ALLY_SPACING := 22.0
+# Anti-embouteillage : une unite qui attend un allie depuis BLOCKED_GIVE_UP
+# secondes avance quand meme pendant BLOCKED_IGNORE_TIME. Une colonne bloquee
+# ne doit jamais figer une vague entiere.
+const BLOCKED_GIVE_UP := 1.2
+const BLOCKED_IGNORE_TIME := 0.8
+var _blocked_time := 0.0
+var _ignore_ally_time := 0.0
+
+## L'anti-embouteillage ne s'applique qu'au mode divin. En campagne, une
+## unite continue d'attendre son allie sans jamais le traverser.
+func _anti_jam_enabled() -> bool:
+	return GlobalVariables != null and bool(GlobalVariables.divine_mode)
+
+## Allie le plus proche devant soi dans la voie, a moins de ALLY_SPACING.
+func _ally_ahead() -> UnitBase:
+	var scene = get_tree().current_scene
+	if scene == null:
+		return null
+	var container_path := "Lane/PlayerUnits" if team == GameManager.Team.PLAYER else "Lane/EnemyUnits"
+	var container = scene.get_node_or_null(container_path)
+	if container == null:
+		return null
+	var nearest: UnitBase = null
+	var nearest_distance := INF
+	for ally in container.get_children():
+		if not is_instance_valid(ally) or not (ally is UnitBase) or ally == self:
+			continue
+		if ally.current_state == State.DIE:
+			continue
+		# Les voies sont espacees d'environ 20 px : au-dela, c'est une autre voie.
+		if absf(ally.global_position.y - global_position.y) > 14.0:
+			continue
+		var forward_distance: float = (ally.global_position.x - global_position.x) * facing_direction
+		if forward_distance <= 0.0 or forward_distance > ALLY_SPACING:
+			continue
+		if forward_distance < nearest_distance:
+			nearest_distance = forward_distance
+			nearest = ally
+	return nearest
 
 ## Ennemi le plus proche dans la voie, a moins de `limit` pixels.
 func _nearest_enemy_in(limit: float) -> Node2D:
@@ -328,6 +387,11 @@ func _set_state(new_state: State) -> void:
 	current_state = new_state
 	anim_frame = 0
 	anim_timer = 0.0
+	# La planche precedente laissait un index de frame hors de la nouvelle
+	# (frame 8 de marche -> planche de mort a 2 frames) : la mort s'affichait
+	# sur une frame vide, donc l'unite semblait disparaitre sans mourir.
+	if sprite != null:
+		sprite.frame = 0
 	
 	if not unit_data:
 		return
@@ -489,6 +553,17 @@ func _support_logic(delta: float) -> void:
 		velocity = Vector2.ZERO
 		_hold_walk_pose()
 		return
+	_ignore_ally_time = maxf(0.0, _ignore_ally_time - delta)
+	if _ignore_ally_time <= 0.0 and _ally_ahead() != null:
+		velocity = Vector2.ZERO
+		if _anti_jam_enabled():
+			_blocked_time += delta
+			if _blocked_time >= BLOCKED_GIVE_UP:
+				_blocked_time = 0.0
+				_ignore_ally_time = BLOCKED_IGNORE_TIME
+		_hold_walk_pose()
+		return
+	_blocked_time = 0.0
 	velocity.x = facing_direction * _walk_speed() * _move_speed_mult()
 	move_and_slide()
 	_update_depth_sort()

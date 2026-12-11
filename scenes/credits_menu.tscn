@@ -1,44 +1,51 @@
-[gd_scene load_steps=13 format=3 uid="uid://bo2213gw58u2t"]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scenes/credits_menu.gd" id="1_script"]
-[ext_resource type="PackedScene" uid="uid://dwx7knn8q5clv" path="res://scenes/menu_parallax_background.tscn" id="2_bg"]
-[ext_resource type="StyleBox" path="res://UI/dungeon_panel.tres" id="3_panel"]
-[ext_resource type="LabelSettings" uid="uid://chnsy2dt5a4rw" path="res://UI/title_text.tres" id="4_title"]
-[ext_resource type="StyleBox" path="res://UI/dungeon_card.tres" id="5_card"]
-[ext_resource type="FontFile" uid="uid://bi67eh3ngbnui" path="res://fonts/Lora/static/Lora-Bold.ttf" id="6_lora_bold"]
-[ext_resource type="FontFile" uid="uid://d2ct76hterdj3" path="res://fonts/Lora/static/Lora-Medium.ttf" id="7_lora_med"]
-[ext_resource type="PackedScene" uid="uid://0fkoqk68ht8c" path="res://scenes/ui/menu_button.tscn" id="8_btn"]
+[ext_resource type="PackedScene" path="res://scenes/ui/menu_backdrop.tscn" id="2_backdrop"]
+[ext_resource type="LabelSettings" path="res://UI/menu_screen_title.tres" id="5_title"]
+[ext_resource type="LabelSettings" path="res://UI/menu_kicker.tres" id="6_kicker"]
+[ext_resource type="PackedScene" path="res://scenes/ui/menu_button.tscn" id="7_button"]
+[ext_resource type="FontVariation" path="res://UI/font_sans_wide.tres" id="8_inter"]
+[ext_resource type="FontFile" path="res://fonts/Inter/Inter-Variable.ttf" id="11_body"]
+[ext_resource type="PackedScene" path="res://scenes/ui/menu_veil.tscn" id="9_veil"]
+[ext_resource type="PackedScene" path="res://scenes/ui/menu_frame.tscn" id="10_frame"]
 
-[sub_resource type="LabelSettings" id="LabelSettings_sub"]
-font = ExtResource("7_lora_med")
-font_size = 14
-font_color = Color(0.85, 0.72, 0.5, 0.85)
-outline_size = 3
-outline_color = Color(0.04, 0.05, 0.08, 1)
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+content_margin_left = 44.0
+content_margin_top = 32.0
+content_margin_right = 44.0
+content_margin_bottom = 30.0
+bg_color = Color(0.031, 0.027, 0.043, 0.62)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.847, 0.659, 0.357, 0.18)
+anti_aliasing = true
 
 [sub_resource type="LabelSettings" id="LabelSettings_header"]
-font = ExtResource("6_lora_bold")
-font_size = 15
-font_color = Color(1, 0.8, 0.3, 1)
-outline_size = 4
-outline_color = Color(0.04, 0.05, 0.08, 1)
+font = ExtResource("8_inter")
+font_size = 11
+font_color = Color(0.788, 0.63, 0.365, 1)
 shadow_size = 2
-shadow_color = Color(0, 0, 0, 0.8)
+shadow_color = Color(0, 0, 0, 0.55)
 shadow_offset = Vector2(0, 1)
 
 [sub_resource type="LabelSettings" id="LabelSettings_role"]
-font = ExtResource("7_lora_med")
-font_size = 13
-font_color = Color(0.88, 0.9, 0.95, 0.92)
-outline_size = 2
-outline_color = Color(0.04, 0.05, 0.08, 0.9)
+font = ExtResource("11_body")
+font_size = 15
+font_color = Color(0.882, 0.851, 0.792, 1)
+shadow_size = 3
+shadow_color = Color(0, 0, 0, 0.6)
+shadow_offset = Vector2(0, 1)
 
 [sub_resource type="LabelSettings" id="LabelSettings_source"]
-font = ExtResource("7_lora_med")
-font_size = 12
-font_color = Color(0.75, 0.78, 0.84, 0.75)
-outline_size = 2
-outline_color = Color(0.04, 0.05, 0.08, 0.8)
+font = ExtResource("11_body")
+font_size = 13
+font_color = Color(0.663, 0.627, 0.537, 1)
+shadow_size = 3
+shadow_color = Color(0, 0, 0, 0.55)
+shadow_offset = Vector2(0, 1)
 
 [node name="CreditsMenu" type="Control"]
 layout_mode = 3
@@ -49,7 +56,14 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_script")
 
-[node name="ParallaxBackground" parent="." instance=ExtResource("2_bg")]
+[node name="MenuBackdrop" parent="." instance=ExtResource("2_backdrop")]
+layout_mode = 1
+
+[node name="MenuVeil" parent="." instance=ExtResource("9_veil")]
+layout_mode = 1
+
+[node name="MenuFrame" parent="." instance=ExtResource("10_frame")]
+layout_mode = 1
 
 [node name="CenterContainer" type="CenterContainer" parent="."]
 layout_mode = 1
@@ -60,185 +74,211 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Panel" type="PanelContainer" parent="CenterContainer"]
-custom_minimum_size = Vector2(1000, 600)
+custom_minimum_size = Vector2(1100, 452)
 layout_mode = 2
-theme_override_styles/panel = ExtResource("3_panel")
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer/Panel"]
 layout_mode = 2
-theme_override_constants/separation = 14
-alignment = 1
+theme_override_constants/separation = 0
 
 [node name="TitleBox" type="VBoxContainer" parent="CenterContainer/Panel/VBoxContainer"]
 layout_mode = 2
-theme_override_constants/separation = 4
+theme_override_constants/separation = 6
+mouse_filter = 2
 
 [node name="TitleLabel" type="Label" parent="CenterContainer/Panel/VBoxContainer/TitleBox"]
 layout_mode = 2
 text = "Credits"
-label_settings = ExtResource("4_title")
-horizontal_alignment = 1
+label_settings = ExtResource("5_title")
 
-[node name="SubtitleLabel" type="Label" parent="CenterContainer/Panel/VBoxContainer/TitleBox"]
+[node name="Subtitle" type="Label" parent="CenterContainer/Panel/VBoxContainer/TitleBox"]
 layout_mode = 2
 text = "HONORING THE CREATORS"
-label_settings = SubResource("LabelSettings_sub")
-horizontal_alignment = 1
+label_settings = ExtResource("6_kicker")
 
-[node name="HSeparator" type="HSeparator" parent="CenterContainer/Panel/VBoxContainer"]
+[node name="TitleGap" type="Control" parent="CenterContainer/Panel/VBoxContainer"]
+custom_minimum_size = Vector2(0, 14)
 layout_mode = 2
+mouse_filter = 2
 
-[node name="CreditsGrid" type="HBoxContainer" parent="CenterContainer/Panel/VBoxContainer"]
+[node name="Divider" type="ColorRect" parent="CenterContainer/Panel/VBoxContainer"]
+custom_minimum_size = Vector2(176, 1)
 layout_mode = 2
-theme_override_constants/separation = 20
-alignment = 1
+size_flags_horizontal = 0
+mouse_filter = 2
+color = Color(0.847, 0.659, 0.357, 0.45)
 
-[node name="LeftColumn" type="VBoxContainer" parent="CenterContainer/Panel/VBoxContainer/CreditsGrid"]
+[node name="DividerGap" type="Control" parent="CenterContainer/Panel/VBoxContainer"]
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Grid" type="HBoxContainer" parent="CenterContainer/Panel/VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 26
+
+[node name="LeftColumn" type="VBoxContainer" parent="CenterContainer/Panel/VBoxContainer/Grid"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 12
+theme_override_constants/separation = 22
 
-[node name="CardGameDesign" type="PanelContainer" parent="CenterContainer/Panel/VBoxContainer/CreditsGrid/LeftColumn"]
-layout_mode = 2
-theme_override_styles/panel = ExtResource("5_card")
-
-[node name="VBox" type="VBoxContainer" parent="CenterContainer/Panel/VBoxContainer/CreditsGrid/LeftColumn/CardGameDesign"]
+[node name="CardDesign" type="VBoxContainer" parent="CenterContainer/Panel/VBoxContainer/Grid/LeftColumn"]
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="Header" type="Label" parent="CenterContainer/Panel/VBoxContainer/CreditsGrid/LeftColumn/CardGameDesign/VBox"]
+[node name="Header" type="Label" parent="CenterContainer/Panel/VBoxContainer/Grid/LeftColumn/CardDesign"]
 layout_mode = 2
 text = "GAME DESIGN & INSPIRATION"
 label_settings = SubResource("LabelSettings_header")
 
-[node name="Role1" type="Label" parent="CenterContainer/Panel/VBoxContainer/CreditsGrid/LeftColumn/CardGameDesign/VBox"]
+[node name="Role1" type="Label" parent="CenterContainer/Panel/VBoxContainer/Grid/LeftColumn/CardDesign"]
 layout_mode = 2
 text = "Conceived & programmed by Louissi"
 label_settings = SubResource("LabelSettings_role")
-autowrap_mode = 2
+autowrap_mode = 3
 
-[node name="Role2" type="Label" parent="CenterContainer/Panel/VBoxContainer/CreditsGrid/LeftColumn/CardGameDesign/VBox"]
+[node name="Role2" type="Label" parent="CenterContainer/Panel/VBoxContainer/Grid/LeftColumn/CardDesign"]
 layout_mode = 2
 text = "Published by Max Games (Age of War, October 2007)"
 label_settings = SubResource("LabelSettings_role")
-autowrap_mode = 2
+autowrap_mode = 3
 
-[node name="CardEngine" type="PanelContainer" parent="CenterContainer/Panel/VBoxContainer/CreditsGrid/LeftColumn"]
-layout_mode = 2
-theme_override_styles/panel = ExtResource("5_card")
-
-[node name="VBox" type="VBoxContainer" parent="CenterContainer/Panel/VBoxContainer/CreditsGrid/LeftColumn/CardEngine"]
+[node name="CardEngine" type="VBoxContainer" parent="CenterContainer/Panel/VBoxContainer/Grid/LeftColumn"]
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="Header" type="Label" parent="CenterContainer/Panel/VBoxContainer/CreditsGrid/LeftColumn/CardEngine/VBox"]
+[node name="Header" type="Label" parent="CenterContainer/Panel/VBoxContainer/Grid/LeftColumn/CardEngine"]
 layout_mode = 2
 text = "ENGINE & DEVELOPMENT"
 label_settings = SubResource("LabelSettings_header")
 
-[node name="Role1" type="Label" parent="CenterContainer/Panel/VBoxContainer/CreditsGrid/LeftColumn/CardEngine/VBox"]
+[node name="Role1" type="Label" parent="CenterContainer/Panel/VBoxContainer/Grid/LeftColumn/CardEngine"]
 layout_mode = 2
-text = "Godot Engine 4.3"
+text = "Godot Engine 4.7"
 label_settings = SubResource("LabelSettings_role")
-autowrap_mode = 2
 
-[node name="CardAudio" type="PanelContainer" parent="CenterContainer/Panel/VBoxContainer/CreditsGrid/LeftColumn"]
+[node name="Role2" type="Label" parent="CenterContainer/Panel/VBoxContainer/Grid/LeftColumn/CardEngine"]
 layout_mode = 2
-theme_override_styles/panel = ExtResource("5_card")
-
-[node name="VBox" type="VBoxContainer" parent="CenterContainer/Panel/VBoxContainer/CreditsGrid/LeftColumn/CardAudio"]
-layout_mode = 2
-theme_override_constants/separation = 6
-
-[node name="Header" type="Label" parent="CenterContainer/Panel/VBoxContainer/CreditsGrid/LeftColumn/CardAudio/VBox"]
-layout_mode = 2
-text = "AUDIO & SOUND DESIGN"
-label_settings = SubResource("LabelSettings_header")
-
-[node name="Role1" type="Label" parent="CenterContainer/Panel/VBoxContainer/CreditsGrid/LeftColumn/CardAudio/VBox"]
-layout_mode = 2
-text = "Chequered Ink (itch.io)"
+text = "GDScript · GL Compatibility renderer"
 label_settings = SubResource("LabelSettings_role")
-autowrap_mode = 2
+autowrap_mode = 3
 
-[node name="RightColumn" type="VBoxContainer" parent="CenterContainer/Panel/VBoxContainer/CreditsGrid"]
+[node name="SepA" type="ColorRect" parent="CenterContainer/Panel/VBoxContainer/Grid"]
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+color = Color(0.847, 0.659, 0.357, 0.16)
+
+[node name="MidColumn" type="VBoxContainer" parent="CenterContainer/Panel/VBoxContainer/Grid"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 12
+theme_override_constants/separation = 22
 
-[node name="CardVisualArts" type="PanelContainer" parent="CenterContainer/Panel/VBoxContainer/CreditsGrid/RightColumn"]
-layout_mode = 2
-theme_override_styles/panel = ExtResource("5_card")
-
-[node name="VBox" type="VBoxContainer" parent="CenterContainer/Panel/VBoxContainer/CreditsGrid/RightColumn/CardVisualArts"]
+[node name="CardVisuals" type="VBoxContainer" parent="CenterContainer/Panel/VBoxContainer/Grid/MidColumn"]
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="Header" type="Label" parent="CenterContainer/Panel/VBoxContainer/CreditsGrid/RightColumn/CardVisualArts/VBox"]
+[node name="Header" type="Label" parent="CenterContainer/Panel/VBoxContainer/Grid/MidColumn/CardVisuals"]
 layout_mode = 2
 text = "VISUAL ARTS & ENVIRONMENTS"
 label_settings = SubResource("LabelSettings_header")
 
-[node name="Role1" type="Label" parent="CenterContainer/Panel/VBoxContainer/CreditsGrid/RightColumn/CardVisualArts/VBox"]
+[node name="Role1" type="Label" parent="CenterContainer/Panel/VBoxContainer/Grid/MidColumn/CardVisuals"]
 layout_mode = 2
 text = "Sprites by LuizMelo (itch.io)"
 label_settings = SubResource("LabelSettings_role")
-autowrap_mode = 2
+autowrap_mode = 3
 
-[node name="Role2" type="Label" parent="CenterContainer/Panel/VBoxContainer/CreditsGrid/RightColumn/CardVisualArts/VBox"]
+[node name="Role2" type="Label" parent="CenterContainer/Panel/VBoxContainer/Grid/MidColumn/CardVisuals"]
 layout_mode = 2
-text = "Background Environments generated via AI (Gemini & ChatGPT)"
+text = "Background environments generated with Gemini & ChatGPT"
 label_settings = SubResource("LabelSettings_role")
-autowrap_mode = 2
+autowrap_mode = 3
 
-[node name="CardSoundtrack" type="PanelContainer" parent="CenterContainer/Panel/VBoxContainer/CreditsGrid/RightColumn"]
-layout_mode = 2
-theme_override_styles/panel = ExtResource("5_card")
-
-[node name="VBox" type="VBoxContainer" parent="CenterContainer/Panel/VBoxContainer/CreditsGrid/RightColumn/CardSoundtrack"]
+[node name="CardAudio" type="VBoxContainer" parent="CenterContainer/Panel/VBoxContainer/Grid/MidColumn"]
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="Header" type="Label" parent="CenterContainer/Panel/VBoxContainer/CreditsGrid/RightColumn/CardSoundtrack/VBox"]
+[node name="Header" type="Label" parent="CenterContainer/Panel/VBoxContainer/Grid/MidColumn/CardAudio"]
+layout_mode = 2
+text = "AUDIO & SOUND DESIGN"
+label_settings = SubResource("LabelSettings_header")
+
+[node name="Role1" type="Label" parent="CenterContainer/Panel/VBoxContainer/Grid/MidColumn/CardAudio"]
+layout_mode = 2
+text = "Chequered Ink (itch.io)"
+label_settings = SubResource("LabelSettings_role")
+autowrap_mode = 3
+
+[node name="SepB" type="ColorRect" parent="CenterContainer/Panel/VBoxContainer/Grid"]
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+color = Color(0.847, 0.659, 0.357, 0.16)
+
+[node name="RightColumn" type="VBoxContainer" parent="CenterContainer/Panel/VBoxContainer/Grid"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 22
+
+[node name="CardSoundtrack" type="VBoxContainer" parent="CenterContainer/Panel/VBoxContainer/Grid/RightColumn"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Header" type="Label" parent="CenterContainer/Panel/VBoxContainer/Grid/RightColumn/CardSoundtrack"]
 layout_mode = 2
 text = "ORIGINAL SOUNDTRACK"
 label_settings = SubResource("LabelSettings_header")
 
-[node name="Track1" type="Label" parent="CenterContainer/Panel/VBoxContainer/CreditsGrid/RightColumn/CardSoundtrack/VBox"]
+[node name="Track1" type="Label" parent="CenterContainer/Panel/VBoxContainer/Grid/RightColumn/CardSoundtrack"]
 layout_mode = 2
-text = "AudioCopper ('Dark' - Level 1 The Underworld)"
+text = "AudioCopper — 'Dark' (The Underworld)"
 label_settings = SubResource("LabelSettings_role")
-autowrap_mode = 2
+autowrap_mode = 3
 
-[node name="Track2" type="Label" parent="CenterContainer/Panel/VBoxContainer/CreditsGrid/RightColumn/CardSoundtrack/VBox"]
+[node name="Track2" type="Label" parent="CenterContainer/Panel/VBoxContainer/Grid/RightColumn/CardSoundtrack"]
 layout_mode = 2
-text = "ArtMyLife ('Powerful Dramatic Trailer' - Level 2 The Surface)"
+text = "ArtMyLife — 'Powerful Dramatic Trailer' (The Surface)"
 label_settings = SubResource("LabelSettings_role")
-autowrap_mode = 2
+autowrap_mode = 3
 
-[node name="Track3" type="Label" parent="CenterContainer/Panel/VBoxContainer/CreditsGrid/RightColumn/CardSoundtrack/VBox"]
+[node name="Track3" type="Label" parent="CenterContainer/Panel/VBoxContainer/Grid/RightColumn/CardSoundtrack"]
 layout_mode = 2
-text = "TheFealDoProject ('Oedipus at Colonus Part B' - Level 3 The Celestial Realm)"
+text = "TheFealDoProject — 'Oedipus at Colonus Part B' (The Celestial Realm)"
 label_settings = SubResource("LabelSettings_role")
-autowrap_mode = 2
+autowrap_mode = 3
 
-[node name="TrackSource" type="Label" parent="CenterContainer/Panel/VBoxContainer/CreditsGrid/RightColumn/CardSoundtrack/VBox"]
+[node name="Track4" type="Label" parent="CenterContainer/Panel/VBoxContainer/Grid/RightColumn/CardSoundtrack"]
 layout_mode = 2
-text = "Music tracks licensed via Pixabay.com"
+text = "Menu theme — score from the game intro"
+label_settings = SubResource("LabelSettings_role")
+autowrap_mode = 3
+
+[node name="TrackSource" type="Label" parent="CenterContainer/Panel/VBoxContainer/Grid/RightColumn/CardSoundtrack"]
+layout_mode = 2
+text = "Level music licensed via Pixabay.com"
 label_settings = SubResource("LabelSettings_source")
-autowrap_mode = 2
+autowrap_mode = 3
 
-[node name="Spacer" type="Control" parent="CenterContainer/Panel/VBoxContainer"]
-custom_minimum_size = Vector2(0, 8)
+[node name="ButtonGap" type="Control" parent="CenterContainer/Panel/VBoxContainer"]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="ButtonBox" type="HBoxContainer" parent="CenterContainer/Panel/VBoxContainer"]
 layout_mode = 2
 
-[node name="ButtonBox" type="VBoxContainer" parent="CenterContainer/Panel/VBoxContainer"]
+[node name="BtnBack" parent="CenterContainer/Panel/VBoxContainer/ButtonBox" instance=ExtResource("7_button")]
+custom_minimum_size = Vector2(200, 42)
 layout_mode = 2
-alignment = 1
-
-[node name="BtnBack" parent="CenterContainer/Panel/VBoxContainer/ButtonBox" instance=ExtResource("8_btn")]
-layout_mode = 2
+size_flags_horizontal = 0
 text = "Back"
-font_size = 22
+font_size = 17
+left_aligned = true
+indent = 30.0
 
 [connection signal="pressed" from="CenterContainer/Panel/VBoxContainer/ButtonBox/BtnBack" to="." method="_on_back_pressed"]

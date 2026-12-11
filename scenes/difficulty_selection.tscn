@@ -1,86 +1,242 @@
-[gd_scene format=3 uid="uid://d0fdab22qwonm"]
+[gd_scene load_steps=10 format=3]
 
-[ext_resource type="Script" uid="uid://bvx6abu317u7t" path="res://scenes/difficulty_selection.gd" id="1_n0sbg"]
-[ext_resource type="PackedScene" uid="uid://dwx7knn8q5clv" path="res://scenes/menu_parallax_background.tscn" id="2_esw4u"]
-[ext_resource type="StyleBox" path="res://UI/dungeon_panel.tres" id="3_panel"]
-[ext_resource type="LabelSettings" uid="uid://chnsy2dt5a4rw" path="res://UI/title_text.tres" id="4_title"]
-[ext_resource type="LabelSettings" uid="uid://bq7rf2ulwh2gg" path="res://UI/regular_text.tres" id="5_sub"]
-[ext_resource type="PackedScene" uid="uid://0fkoqk68ht8c" path="res://scenes/ui/menu_button.tscn" id="6_btn"]
+[ext_resource type="Script" path="res://scenes/difficulty_selection.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/ui/menu_backdrop.tscn" id="2_backdrop"]
+[ext_resource type="LabelSettings" path="res://UI/menu_screen_title.tres" id="3_title"]
+[ext_resource type="LabelSettings" path="res://UI/menu_kicker.tres" id="4_kicker"]
+[ext_resource type="LabelSettings" path="res://UI/menu_subtitle.tres" id="5_subtitle"]
+[ext_resource type="LabelSettings" path="res://UI/menu_muted.tres" id="6_muted"]
+[ext_resource type="PackedScene" path="res://scenes/ui/menu_button.tscn" id="7_button"]
+[ext_resource type="PackedScene" path="res://scenes/ui/menu_veil.tscn" id="8_veil"]
+[ext_resource type="PackedScene" path="res://scenes/ui/menu_frame.tscn" id="9_frame"]
 
-[node name="DifficultySelection" type="Control" unique_id=1122359319]
+[node name="DifficultySelection" type="Control"]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_n0sbg")
+script = ExtResource("1_script")
 
-[node name="ParallaxBackground" parent="." unique_id=473254573 instance=ExtResource("2_esw4u")]
+[node name="MenuBackdrop" parent="." instance=ExtResource("2_backdrop")]
+layout_mode = 1
 
-[node name="CenterContainer" type="CenterContainer" parent="." unique_id=1743100470]
+[node name="MenuVeil" parent="." instance=ExtResource("8_veil")]
+layout_mode = 1
+
+[node name="MenuFrame" parent="." instance=ExtResource("9_frame")]
+layout_mode = 1
+
+[node name="Content" type="MarginContainer" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_constants/margin_left = 96
+theme_override_constants/margin_top = 36
+theme_override_constants/margin_right = 96
+theme_override_constants/margin_bottom = 28
 
-[node name="Panel" type="PanelContainer" parent="CenterContainer" unique_id=57609837]
-custom_minimum_size = Vector2(500, 520)
+[node name="VBox" type="VBoxContainer" parent="Content"]
 layout_mode = 2
-theme_override_styles/panel = ExtResource("3_panel")
+theme_override_constants/separation = 0
 
-[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer/Panel" unique_id=705153483]
+[node name="Header" type="VBoxContainer" parent="Content/VBox"]
 layout_mode = 2
-theme_override_constants/separation = 16
-alignment = 1
+theme_override_constants/separation = 8
+mouse_filter = 2
 
-[node name="TitleBox" type="VBoxContainer" parent="CenterContainer/Panel/VBoxContainer" unique_id=891182203]
+[node name="Kicker" type="Label" parent="Content/VBox/Header"]
+layout_mode = 2
+text = "STEP I   ·   THE TRIAL"
+label_settings = ExtResource("4_kicker")
+
+[node name="TitleLabel" type="Label" parent="Content/VBox/Header"]
+layout_mode = 2
+text = "Choose your Challenge"
+label_settings = ExtResource("3_title")
+
+[node name="Subtitle" type="Label" parent="Content/VBox/Header"]
+layout_mode = 2
+text = "The realm will answer in kind."
+label_settings = ExtResource("5_subtitle")
+
+[node name="HeaderRule" type="ColorRect" parent="Content/VBox/Header"]
+custom_minimum_size = Vector2(176, 1)
+layout_mode = 2
+size_flags_horizontal = 0
+mouse_filter = 2
+color = Color(0.847, 0.659, 0.357, 0.55)
+
+[node name="HeaderGap" type="Control" parent="Content/VBox"]
+custom_minimum_size = Vector2(0, 0)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Choices" type="VBoxContainer" parent="Content/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 0
+
+[node name="ChoiceNormal" type="VBoxContainer" parent="Content/VBox/Choices"]
 layout_mode = 2
 theme_override_constants/separation = 4
 
-[node name="TitleLabel" type="Label" parent="CenterContainer/Panel/VBoxContainer/TitleBox" unique_id=1035473767]
+[node name="Numeral" type="Label" parent="Content/VBox/Choices/ChoiceNormal"]
 layout_mode = 2
-text = "Difficulty"
-label_settings = ExtResource("4_title")
-horizontal_alignment = 1
+text = "I"
+label_settings = ExtResource("4_kicker")
 
-[node name="SubtitleLabel" type="Label" parent="CenterContainer/Panel/VBoxContainer/TitleBox" unique_id=2112353186]
+[node name="BtnNormal" parent="Content/VBox/Choices/ChoiceNormal" instance=ExtResource("7_button")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(520, 52)
 layout_mode = 2
-text = "CHOOSE YOUR CHALLENGE"
-label_settings = ExtResource("5_sub")
-horizontal_alignment = 1
-
-[node name="HSeparator" type="HSeparator" parent="CenterContainer/Panel/VBoxContainer" unique_id=1253688930]
-layout_mode = 2
-
-[node name="ButtonBox" type="VBoxContainer" parent="CenterContainer/Panel/VBoxContainer" unique_id=1056589299]
-layout_mode = 2
-theme_override_constants/separation = 12
-
-[node name="BtnNormal" parent="CenterContainer/Panel/VBoxContainer/ButtonBox" unique_id=1991376759 instance=ExtResource("6_btn")]
-layout_mode = 2
+size_flags_horizontal = 0
 text = "Normal"
+font_size = 30
+left_aligned = true
+indent = 32.0
 
-[node name="BtnHard" parent="CenterContainer/Panel/VBoxContainer/ButtonBox" unique_id=1763656102 instance=ExtResource("6_btn")]
+[node name="Desc" type="Label" parent="Content/VBox/Choices/ChoiceNormal"]
+custom_minimum_size = Vector2(540, 0)
 layout_mode = 2
-text = "Hard"
+size_flags_horizontal = 0
+text = "The war as it was written. Swift, fair, and merciless."
+label_settings = ExtResource("6_muted")
+autowrap_mode = 3
 
-[node name="BtnImpossible" parent="CenterContainer/Panel/VBoxContainer/ButtonBox" unique_id=702983129 instance=ExtResource("6_btn")]
-layout_mode = 2
-text = "Impossible"
-
-[node name="Spacer" type="Control" parent="CenterContainer/Panel/VBoxContainer/ButtonBox" unique_id=1071049266]
+[node name="RowGap" type="Control" parent="Content/VBox/Choices/ChoiceNormal"]
 custom_minimum_size = Vector2(0, 10)
 layout_mode = 2
+mouse_filter = 2
 
-[node name="BtnBack" parent="CenterContainer/Panel/VBoxContainer/ButtonBox" unique_id=1265160214 instance=ExtResource("6_btn")]
+[node name="Hairline" type="ColorRect" parent="Content/VBox/Choices/ChoiceNormal"]
+custom_minimum_size = Vector2(0, 1)
 layout_mode = 2
-text = "Back"
-font_size = 22
+mouse_filter = 2
+color = Color(0.847, 0.659, 0.357, 0.16)
 
-[connection signal="pressed" from="CenterContainer/Panel/VBoxContainer/ButtonBox/BtnNormal" to="." method="_on_normal_pressed"]
-[connection signal="pressed" from="CenterContainer/Panel/VBoxContainer/ButtonBox/BtnHard" to="." method="_on_hard_pressed"]
-[connection signal="pressed" from="CenterContainer/Panel/VBoxContainer/ButtonBox/BtnImpossible" to="." method="_on_impossible_pressed"]
-[connection signal="pressed" from="CenterContainer/Panel/VBoxContainer/ButtonBox/BtnBack" to="." method="_on_back_pressed"]
+[node name="ChoiceHard" type="VBoxContainer" parent="Content/VBox/Choices"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Numeral" type="Label" parent="Content/VBox/Choices/ChoiceHard"]
+layout_mode = 2
+text = "II"
+label_settings = ExtResource("4_kicker")
+
+[node name="BtnHard" parent="Content/VBox/Choices/ChoiceHard" instance=ExtResource("7_button")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(520, 52)
+layout_mode = 2
+size_flags_horizontal = 0
+text = "Hard"
+font_size = 30
+left_aligned = true
+indent = 32.0
+
+[node name="Desc" type="Label" parent="Content/VBox/Choices/ChoiceHard"]
+custom_minimum_size = Vector2(540, 0)
+layout_mode = 2
+size_flags_horizontal = 0
+text = "Thicker waves, leaner coffers. Every summon must count."
+label_settings = ExtResource("6_muted")
+autowrap_mode = 3
+
+[node name="RowGap" type="Control" parent="Content/VBox/Choices/ChoiceHard"]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Hairline" type="ColorRect" parent="Content/VBox/Choices/ChoiceHard"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.847, 0.659, 0.357, 0.16)
+
+[node name="ChoiceImpossible" type="VBoxContainer" parent="Content/VBox/Choices"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Numeral" type="Label" parent="Content/VBox/Choices/ChoiceImpossible"]
+layout_mode = 2
+text = "III"
+label_settings = ExtResource("4_kicker")
+
+[node name="BtnImpossible" parent="Content/VBox/Choices/ChoiceImpossible" instance=ExtResource("7_button")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(520, 52)
+layout_mode = 2
+size_flags_horizontal = 0
+text = "Impossible"
+font_size = 30
+left_aligned = true
+indent = 32.0
+
+[node name="Desc" type="Label" parent="Content/VBox/Choices/ChoiceImpossible"]
+custom_minimum_size = Vector2(540, 0)
+layout_mode = 2
+size_flags_horizontal = 0
+text = "The gods march first. Only the ruthless keep their crown."
+label_settings = ExtResource("6_muted")
+autowrap_mode = 3
+
+[node name="RowGap" type="Control" parent="Content/VBox/Choices/ChoiceImpossible"]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Hairline" type="ColorRect" parent="Content/VBox/Choices/ChoiceImpossible"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.847, 0.659, 0.357, 0.16)
+
+[node name="ChoiceDivine" type="VBoxContainer" parent="Content/VBox/Choices"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Numeral" type="Label" parent="Content/VBox/Choices/ChoiceDivine"]
+layout_mode = 2
+text = "IV"
+label_settings = ExtResource("4_kicker")
+
+[node name="BtnDivine" parent="Content/VBox/Choices/ChoiceDivine" instance=ExtResource("7_button")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(520, 52)
+layout_mode = 2
+size_flags_horizontal = 0
+text = "Divine — Impossible ∞"
+font_size = 30
+left_aligned = true
+indent = 32.0
+
+[node name="Desc" type="Label" parent="Content/VBox/Choices/ChoiceDivine"]
+custom_minimum_size = Vector2(540, 0)
+layout_mode = 2
+size_flags_horizontal = 0
+text = "Impossible, endless. No final wave. Only a fallen portal ends the war."
+label_settings = ExtResource("6_muted")
+autowrap_mode = 3
+
+[node name="Footer" type="HBoxContainer" parent="Content/VBox"]
+layout_mode = 2
+
+[node name="BtnBack" parent="Content/VBox/Footer" instance=ExtResource("7_button")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 42)
+layout_mode = 2
+size_flags_horizontal = 0
+text = "Back"
+font_size = 17
+left_aligned = true
+indent = 30.0
+
+[connection signal="pressed" from="Content/VBox/Choices/ChoiceNormal/BtnNormal" to="." method="_on_normal_pressed"]
+[connection signal="pressed" from="Content/VBox/Choices/ChoiceHard/BtnHard" to="." method="_on_hard_pressed"]
+[connection signal="pressed" from="Content/VBox/Choices/ChoiceImpossible/BtnImpossible" to="." method="_on_impossible_pressed"]
+[connection signal="pressed" from="Content/VBox/Choices/ChoiceDivine/BtnDivine" to="." method="_on_divine_pressed"]
+[connection signal="pressed" from="Content/VBox/Footer/BtnBack" to="." method="_on_back_pressed"]

@@ -8,6 +8,10 @@ const asset = (path: string) => `${import.meta.env.BASE_URL}${path}`
 
 export const GAME_URL = import.meta.env.VITE_GAME_URL || asset('game/index.html')
 
+/** The cinematic intro (title cards + music, 36 s, 16:9). It plays in the game
+ * frame while the build loads behind it, so the download hides inside it. */
+export const INTRO_VIDEO = asset('intro.mp4')
+
 /** Every image is routed through this map. The three level backdrops are the
  * real in-game art, downscaled to JPEG for the web. Paths go through BASE_URL
  * so they also resolve when the site is served from a subpath (GitHub Pages). */
@@ -470,13 +474,15 @@ export const play = {
   load: 'Load the game',
   loadBody: 'It is a full game build, not a prototype: the first load fetches about 170 MB of WebAssembly and game data.',
   loading: 'Summoning the dungeon…',
+  introTitle: 'Lord of the Dungeon',
+  introNote: 'The build is loading behind the intro.',
+  skipIntro: 'Skip intro',
   loaded: 'Game running',
   reload: 'Restart build',
   fullscreen: 'Full screen',
   open: 'Open in its own tab',
   controlsTitle: 'Controls',
   controlsKeys: 'Q W E pick a lane · 1 2 3 summon · Space meteor',
-  controlsNote: 'Keyboard only. The game was designed for 1280 × 720, and the build scales to fit the frame.',
   rosterTitle: 'Level 1 roster',
   rosterNote: 'Your three-card HUD changes on levels 2 and 3. The full cast is on the characters page.',
   levelsTitle: 'The run',

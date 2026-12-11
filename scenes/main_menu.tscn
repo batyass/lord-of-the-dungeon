@@ -1,10 +1,17 @@
-[gd_scene load_steps=6 format=3 uid="uid://co2awp7evy8sm"]
+[gd_scene load_steps=13 format=3]
 
-[ext_resource type="Script" path="res://scenes/main_menu.gd" id="1_bd7un"]
-[ext_resource type="PackedScene" uid="uid://dwx7knn8q5clv" path="res://scenes/menu_parallax_background.tscn" id="2_6vtid"]
-[ext_resource type="StyleBox" path="res://UI/dungeon_panel.tres" id="3_panel"]
-[ext_resource type="LabelSettings" uid="uid://chnsy2dt5a4rw" path="res://UI/title_text.tres" id="4_title"]
-[ext_resource type="PackedScene" uid="uid://0fkoqk68ht8c" path="res://scenes/ui/menu_button.tscn" id="5_btn"]
+[ext_resource type="Script" path="res://scenes/main_menu.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/ui/menu_backdrop.tscn" id="2_backdrop"]
+[ext_resource type="LabelSettings" path="res://UI/menu_title.tres" id="3_title"]
+[ext_resource type="LabelSettings" path="res://UI/menu_kicker.tres" id="4_kicker"]
+[ext_resource type="LabelSettings" path="res://UI/menu_subtitle.tres" id="5_subtitle"]
+[ext_resource type="LabelSettings" path="res://UI/menu_muted.tres" id="6_muted"]
+[ext_resource type="PackedScene" path="res://scenes/ui/menu_button.tscn" id="7_button"]
+[ext_resource type="PackedScene" path="res://scenes/ui/menu_veil.tscn" id="8_veil"]
+[ext_resource type="PackedScene" path="res://scenes/ui/menu_frame.tscn" id="9_frame"]
+[ext_resource type="LabelSettings" path="res://UI/menu_hint.tres" id="10_hint"]
+[ext_resource type="Script" path="res://scripts/ui/logo_eye.gd" id="11_eye"]
+[ext_resource type="LabelSettings" path="res://UI/menu_mark.tres" id="12_mark"]
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -13,75 +20,188 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_bd7un")
+script = ExtResource("1_script")
 
-[node name="ParallaxBackground" parent="." instance=ExtResource("2_6vtid")]
+[node name="MenuBackdrop" parent="." instance=ExtResource("2_backdrop")]
+layout_mode = 1
 
-[node name="CenterContainer" type="CenterContainer" parent="."]
+[node name="MenuVeil" parent="." instance=ExtResource("8_veil")]
+layout_mode = 1
+
+[node name="MenuFrame" parent="." instance=ExtResource("9_frame")]
+layout_mode = 1
+
+[node name="Center" type="Control" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 
-[node name="Panel" type="PanelContainer" parent="CenterContainer"]
-custom_minimum_size = Vector2(460, 480)
+[node name="MainColumn" type="VBoxContainer" parent="Center"]
+layout_mode = 1
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 96.0
+offset_top = -244.0
+offset_right = 640.0
+offset_bottom = 244.0
+grow_vertical = 2
+theme_override_constants/separation = 0
+
+[node name="TitleBlock" type="VBoxContainer" parent="Center/MainColumn"]
 layout_mode = 2
-theme_override_styles/panel = ExtResource("3_panel")
+theme_override_constants/separation = 10
+mouse_filter = 2
 
-[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer/Panel"]
+[node name="Kicker" type="Label" parent="Center/MainColumn/TitleBlock"]
 layout_mode = 2
-theme_override_constants/separation = 18
-alignment = 1
+text = "A TALE OF THREE REALMS"
+label_settings = ExtResource("4_kicker")
 
-[node name="TitleBox" type="VBoxContainer" parent="CenterContainer/Panel/VBoxContainer"]
-layout_mode = 2
-theme_override_constants/separation = 4
-
-[node name="TitleLabel" type="Label" parent="CenterContainer/Panel/VBoxContainer/TitleBox"]
+[node name="TitleLabel" type="Label" parent="Center/MainColumn/TitleBlock"]
 layout_mode = 2
 text = "Lord of the Dungeon"
-label_settings = ExtResource("4_title")
-horizontal_alignment = 1
+label_settings = ExtResource("3_title")
 
-[node name="SubtitleLabel" type="Label" parent="CenterContainer/Panel/VBoxContainer/TitleBox"]
+[node name="LogoEye" type="Control" parent="Center/MainColumn/TitleBlock/TitleLabel"]
+layout_mode = 1
+script = ExtResource("11_eye")
+
+[node name="RuleRow" type="HBoxContainer" parent="Center/MainColumn/TitleBlock"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.85, 0.72, 0.5, 0.85)
-theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.08, 1)
-theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 14
+theme_override_constants/separation = 0
+mouse_filter = 2
+
+[node name="Rule" type="ColorRect" parent="Center/MainColumn/TitleBlock/RuleRow"]
+custom_minimum_size = Vector2(176, 1)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+color = Color(0.847, 0.659, 0.357, 0.55)
+
+[node name="RuleGap" type="Control" parent="Center/MainColumn/TitleBlock/RuleRow"]
+custom_minimum_size = Vector2(10, 1)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Diamond" type="ColorRect" parent="Center/MainColumn/TitleBlock/RuleRow"]
+custom_minimum_size = Vector2(5, 5)
+layout_mode = 2
+size_flags_vertical = 4
+pivot_offset = Vector2(2.5, 2.5)
+rotation = 0.785398
+mouse_filter = 2
+color = Color(0.878, 0.706, 0.412, 0.9)
+
+[node name="Subtitle" type="Label" parent="Center/MainColumn/TitleBlock"]
+layout_mode = 2
 text = "REIGN OVER THE SHADOWS"
-horizontal_alignment = 1
+label_settings = ExtResource("5_subtitle")
 
-[node name="HSeparator" type="HSeparator" parent="CenterContainer/Panel/VBoxContainer"]
+[node name="TitleGap" type="Control" parent="Center/MainColumn"]
+custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
+mouse_filter = 2
 
-[node name="ButtonBox" type="VBoxContainer" parent="CenterContainer/Panel/VBoxContainer"]
+[node name="MenuRow" type="VBoxContainer" parent="Center/MainColumn"]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 0
 
-[node name="BtnPlay" parent="CenterContainer/Panel/VBoxContainer/ButtonBox" instance=ExtResource("5_btn")]
+[node name="BtnPlay" parent="Center/MainColumn/MenuRow" instance=ExtResource("7_button")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(420, 46)
 layout_mode = 2
 text = "Play"
-font_size = 28
+font_size = 24
+left_aligned = true
 
-[node name="BtnOptions" parent="CenterContainer/Panel/VBoxContainer/ButtonBox" instance=ExtResource("5_btn")]
+[node name="BtnOptions" parent="Center/MainColumn/MenuRow" instance=ExtResource("7_button")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(420, 46)
 layout_mode = 2
 text = "Options"
-font_size = 28
+font_size = 24
+left_aligned = true
 
-[node name="BtnCredits" parent="CenterContainer/Panel/VBoxContainer/ButtonBox" instance=ExtResource("5_btn")]
+[node name="BtnCredits" parent="Center/MainColumn/MenuRow" instance=ExtResource("7_button")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(420, 46)
 layout_mode = 2
 text = "Credits"
-font_size = 28
+font_size = 24
+left_aligned = true
 
-[node name="BtnQuit" parent="CenterContainer/Panel/VBoxContainer/ButtonBox" instance=ExtResource("5_btn")]
+[node name="BtnQuit" parent="Center/MainColumn/MenuRow" instance=ExtResource("7_button")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(420, 46)
 layout_mode = 2
 text = "Quit"
-font_size = 28
+font_size = 24
+left_aligned = true
 
-[connection signal="pressed" from="CenterContainer/Panel/VBoxContainer/ButtonBox/BtnPlay" to="." method="_on_play_pressed"]
-[connection signal="pressed" from="CenterContainer/Panel/VBoxContainer/ButtonBox/BtnOptions" to="." method="_on_options_pressed"]
-[connection signal="pressed" from="CenterContainer/Panel/VBoxContainer/ButtonBox/BtnCredits" to="." method="_on_credits_pressed"]
-[connection signal="pressed" from="CenterContainer/Panel/VBoxContainer/ButtonBox/BtnQuit" to="." method="_on_quit_pressed"]
+[node name="HintGap" type="Control" parent="Center/MainColumn"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="HintBar" type="HBoxContainer" parent="Center/MainColumn"]
+layout_mode = 2
+theme_override_constants/separation = 18
+mouse_filter = 2
+
+[node name="HintConfirm" type="Label" parent="Center/MainColumn/HintBar"]
+layout_mode = 2
+text = "ENTER   CONFIRM"
+label_settings = ExtResource("10_hint")
+
+[node name="HintDot" type="ColorRect" parent="Center/MainColumn/HintBar"]
+custom_minimum_size = Vector2(3, 3)
+layout_mode = 2
+size_flags_vertical = 4
+pivot_offset = Vector2(1.5, 1.5)
+rotation = 0.785398
+mouse_filter = 2
+color = Color(0.847, 0.659, 0.357, 0.5)
+
+[node name="HintBack" type="Label" parent="Center/MainColumn/HintBar"]
+layout_mode = 2
+text = "ESC   BACK"
+label_settings = ExtResource("10_hint")
+
+[node name="Mark" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 96.0
+offset_top = -56.0
+offset_right = 336.0
+offset_bottom = -34.0
+grow_vertical = 0
+text = "LORD OF THE DUNGEON"
+label_settings = ExtResource("12_mark")
+
+[node name="Version" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -160.0
+offset_top = -56.0
+offset_right = -96.0
+offset_bottom = -34.0
+grow_horizontal = 0
+grow_vertical = 0
+text = "v1.4.0"
+label_settings = ExtResource("6_muted")
+horizontal_alignment = 2
+
+[connection signal="pressed" from="Center/MainColumn/MenuRow/BtnPlay" to="." method="_on_play_pressed"]
+[connection signal="pressed" from="Center/MainColumn/MenuRow/BtnOptions" to="." method="_on_options_pressed"]
+[connection signal="pressed" from="Center/MainColumn/MenuRow/BtnCredits" to="." method="_on_credits_pressed"]
+[connection signal="pressed" from="Center/MainColumn/MenuRow/BtnQuit" to="." method="_on_quit_pressed"]

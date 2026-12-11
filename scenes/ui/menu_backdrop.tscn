@@ -1,0 +1,159 @@
+[gd_scene load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/menu_backdrop.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/menu_three_realms.webp" id="2_art"]
+[ext_resource type="Shader" path="res://shaders/menu_vignette.gdshader" id="3_vignette"]
+
+[sub_resource type="Gradient" id="Gradient_top"]
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(0.008, 0.007, 0.014, 0.92, 0.008, 0.007, 0.014, 0.45, 0.008, 0.007, 0.014, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_top"]
+gradient = SubResource("Gradient_top")
+width = 8
+height = 256
+fill_from = Vector2(0.5, 0)
+fill_to = Vector2(0.5, 1)
+
+[sub_resource type="Gradient" id="Gradient_bottom"]
+offsets = PackedFloat32Array(0, 0.45, 1)
+colors = PackedColorArray(0.008, 0.007, 0.014, 0, 0.008, 0.007, 0.014, 0.45, 0.008, 0.007, 0.014, 0.96)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_bottom"]
+gradient = SubResource("Gradient_bottom")
+width = 8
+height = 256
+fill_from = Vector2(0.5, 0)
+fill_to = Vector2(0.5, 1)
+
+[sub_resource type="Gradient" id="Gradient_ember"]
+offsets = PackedFloat32Array(0, 0.12, 0.7, 1)
+colors = PackedColorArray(1, 0.7, 0.35, 0, 1, 0.72, 0.38, 0.85, 1, 0.55, 0.22, 0.55, 1, 0.4, 0.15, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_ember"]
+gradient = SubResource("Gradient_ember")
+
+[sub_resource type="Gradient" id="Gradient_pool"]
+offsets = PackedFloat32Array(0, 0.46, 1)
+colors = PackedColorArray(0.008, 0.007, 0.014, 0.58, 0.008, 0.007, 0.014, 0.36, 0.008, 0.007, 0.014, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_pool"]
+gradient = SubResource("Gradient_pool")
+width = 256
+height = 256
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="Gradient" id="Gradient_dot"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_dot"]
+gradient = SubResource("Gradient_dot")
+width = 32
+height = 32
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_vignette"]
+shader = ExtResource("3_vignette")
+shader_parameter/strength = 0.62
+shader_parameter/softness = 0.86
+shader_parameter/tint = Color(0.015, 0.012, 0.025, 1)
+
+[node name="MenuBackdrop" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_script")
+
+[node name="Art" type="TextureRect" parent="."]
+layout_mode = 1
+offset_right = 1280.0
+offset_bottom = 720.0
+pivot_offset = Vector2(640, 360)
+scale = Vector2(1.08, 1.08)
+mouse_filter = 2
+texture = ExtResource("2_art")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Embers" type="CPUParticles2D" parent="."]
+position = Vector2(640, 760)
+amount = 30
+lifetime = 9.0
+preprocess = 6.0
+texture = SubResource("GradientTexture2D_dot")
+emission_shape = 3
+emission_rect_extents = Vector2(620, 8)
+direction = Vector2(0, -1)
+spread = 16.0
+gravity = Vector2(0, -3)
+initial_velocity_min = 12.0
+initial_velocity_max = 34.0
+scale_amount_min = 0.25
+scale_amount_max = 0.8
+color = Color(1, 0.7, 0.4, 0.55)
+color_ramp = SubResource("GradientTexture1D_ember")
+
+[node name="TopScrim" type="TextureRect" parent="."]
+layout_mode = 1
+offset_right = 1280.0
+offset_bottom = 250.0
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_top")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="BottomScrim" type="TextureRect" parent="."]
+layout_mode = 1
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -280.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_bottom")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Vignette" type="ColorRect" parent="."]
+material = SubResource("ShaderMaterial_vignette")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="CenterPool" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_pool")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="FadeLayer" type="CanvasLayer" parent="."]
+layer = 100
+
+[node name="Fade" type="ColorRect" parent="FadeLayer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.015, 0.013, 0.02, 1)

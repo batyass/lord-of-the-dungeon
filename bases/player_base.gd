@@ -142,10 +142,10 @@ func take_damage(damage):
 	$Label.text = str(health)
 	if health <= 0:
 		if is_player_owned == true:
-			MusicManager.audioStreamPlayer.stop()
+			MusicManager.stop_music(1.0)
 			get_tree().change_scene_to_file("res://scenes/game_over.tscn")
 		elif is_player_owned == false:
-			MusicManager.audioStreamPlayer.stop()
+			MusicManager.stop_music(1.0)
 			get_tree().change_scene_to_file("res://scenes/win_screen.tscn")
 
 func get_number_of_turret_slots():

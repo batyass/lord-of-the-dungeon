@@ -1,18 +1,13 @@
 extends CanvasLayer
 
-@onready var resume_button: Button = $Backdrop/Panel/VBox/ResumeButton
-@onready var restart_button: Button = $Backdrop/Panel/VBox/RestartButton
-@onready var main_menu_button: Button = $Backdrop/Panel/VBox/MainMenuButton
+@onready var resume_button: Control = $Backdrop/Panel/VBox/MenuRow/ResumeButton
+@onready var restart_button: Control = $Backdrop/Panel/VBox/MenuRow/RestartButton
+@onready var main_menu_button: Control = $Backdrop/Panel/VBox/MenuRow/MainMenuButton
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	add_to_group("pause_menu")
 	visible = false
-	resume_button.focus_mode = Control.FOCUS_NONE
-	restart_button.focus_mode = Control.FOCUS_NONE
-	main_menu_button.focus_mode = Control.FOCUS_NONE
-	resume_button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-	restart_button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-	main_menu_button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	resume_button.pressed.connect(_on_resume_pressed)
 	restart_button.pressed.connect(_on_restart_pressed)
 	main_menu_button.pressed.connect(_on_main_menu_pressed)
@@ -20,6 +15,7 @@ func _ready() -> void:
 func open() -> void:
 	visible = true
 	get_tree().paused = true
+	resume_button.grab_focus()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel") or (event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE):
@@ -31,6 +27,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _on_resume_pressed() -> void:
 	get_tree().paused = false
+	resume_button.release_focus()
 	visible = false
 
 func _on_restart_pressed() -> void:

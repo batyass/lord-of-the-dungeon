@@ -103,6 +103,7 @@ func _ready() -> void:
 	Events.unit_spawn_requested.connect(_on_unit_spawn_requested)
 	Events.meteor_triggered.connect(_on_meteor_triggered)
 	Events.level_changed.connect(_on_level_changed)
+	Events.base_damaged.connect(_on_base_damaged)
 	var hud = get_node_or_null("HUD")
 	if hud and hud.has_signal("lane_changed"):
 		hud.lane_changed.connect(_on_player_lane_changed)
@@ -121,6 +122,13 @@ func _ready() -> void:
 	
 	if has_node("/root/MusicManager"):
 		MusicManager.play_level(initial_level)
+
+## Relaie les degats des portails au directeur de vagues : en mode divin, les
+## degats du portail ennemi ouvrent le niveau 2 puis le niveau 3.
+func _on_base_damaged(team_num: int, current_hp: int, max_hp: int) -> void:
+	var wave_mgr = get_node_or_null("/root/WaveManager")
+	if wave_mgr and wave_mgr.has_method("on_base_damaged"):
+		wave_mgr.on_base_damaged(team_num, current_hp, max_hp)
 
 func _on_level_changed(level_num: int, _title: String) -> void:
 	_update_background(level_num)
@@ -236,7 +244,12 @@ func _get_strategic_lane_for_enemy() -> int:
 				max_x = player_u.global_position.x
 				most_advanced_lane = player_u.lane_index
 				
-	if most_advanced_lane != -1 and randf() < 0.65:
+	# Le mode divin concentre davantage l'assaut sur la voie la plus avancee :
+	# le joueur ne peut plus gagner en ignorant les autres portes.
+	var focus_chance := 0.65
+	if GlobalVariables and "divine_mode" in GlobalVariables and GlobalVariables.divine_mode:
+		focus_chance = 0.8
+	if most_advanced_lane != -1 and randf() < focus_chance:
 		return most_advanced_lane
 	
 	return randi() % 3

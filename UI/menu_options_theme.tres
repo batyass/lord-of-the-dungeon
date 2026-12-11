@@ -1,0 +1,64 @@
+[gd_resource type="Theme" load_steps=9 format=3]
+
+[ext_resource type="Texture2D" path="res://age_of_war_sprites/ui/checkbutton_on.png" id="3_check_on"]
+[ext_resource type="Texture2D" path="res://age_of_war_sprites/ui/checkbutton_off.png" id="4_check_off"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_slider"]
+content_margin_left = 0.0
+content_margin_right = 0.0
+bg_color = Color(0.34, 0.31, 0.27, 0.75)
+corner_radius_top_left = 0
+corner_radius_top_right = 0
+corner_radius_bottom_right = 0
+corner_radius_bottom_left = 0
+expand_margin_top = 2.0
+expand_margin_bottom = 2.0
+anti_aliasing = true
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fill"]
+content_margin_left = 0.0
+content_margin_right = 0.0
+bg_color = Color(0.769, 0.596, 0.302, 0.95)
+corner_radius_top_left = 0
+corner_radius_top_right = 0
+corner_radius_bottom_right = 0
+corner_radius_bottom_left = 0
+expand_margin_top = 2.0
+expand_margin_bottom = 2.0
+anti_aliasing = true
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fill_hi"]
+content_margin_left = 0.0
+content_margin_right = 0.0
+bg_color = Color(0.949, 0.804, 0.533, 1)
+corner_radius_top_left = 0
+corner_radius_top_right = 0
+corner_radius_bottom_right = 0
+corner_radius_bottom_left = 0
+expand_margin_top = 2.0
+expand_margin_bottom = 2.0
+anti_aliasing = true
+
+[sub_resource type="Gradient" id="Gradient_knob"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0.847, 0.659, 0.357, 1, 0.847, 0.659, 0.357, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_knob"]
+gradient = SubResource("Gradient_knob")
+width = 4
+height = 18
+fill_from = Vector2(0.5, 0)
+fill_to = Vector2(0.5, 1)
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_focus"]
+
+[resource]
+CheckButton/icons/checked = ExtResource("3_check_on")
+CheckButton/icons/unchecked = ExtResource("4_check_off")
+CheckButton/styles/focus = SubResource("StyleBoxEmpty_focus")
+HSlider/icons/grabber = SubResource("GradientTexture2D_knob")
+HSlider/icons/grabber_highlight = SubResource("GradientTexture2D_knob")
+HSlider/styles/focus = SubResource("StyleBoxEmpty_focus")
+HSlider/styles/grabber_area = SubResource("StyleBoxFlat_fill")
+HSlider/styles/grabber_area_highlight = SubResource("StyleBoxFlat_fill_hi")
+HSlider/styles/slider = SubResource("StyleBoxFlat_slider")

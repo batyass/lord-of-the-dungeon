@@ -50,7 +50,6 @@ export function Play() {
               <Kbd>2</Kbd>
               <Kbd>3</Kbd> summon, <Kbd>Space</Kbd> meteor
             </p>
-            <p className="mt-3 text-[0.875rem] text-graphite">{play.controlsNote}</p>
           </Card>
         </aside>
       </div>

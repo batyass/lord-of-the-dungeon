@@ -1,9 +1,9 @@
 extends Control
 
-@onready var btn_level_1: Control = $CenterContainer/Panel/VBoxContainer/LevelCards/CardLevel1/VBox/BtnLevel1
-@onready var btn_level_2: Control = $CenterContainer/Panel/VBoxContainer/LevelCards/CardLevel2/VBox/BtnLevel2
-@onready var btn_level_3: Control = $CenterContainer/Panel/VBoxContainer/LevelCards/CardLevel3/VBox/BtnLevel3
-@onready var btn_back: Control = $CenterContainer/Panel/VBoxContainer/ButtonBox/BtnBack
+@onready var btn_level_1: Control = %BtnLevel1
+@onready var btn_level_2: Control = %BtnLevel2
+@onready var btn_level_3: Control = %BtnLevel3
+@onready var btn_back: Control = %BtnBack
 
 func _ready() -> void:
 	if btn_level_1 and is_instance_valid(btn_level_1):

@@ -82,13 +82,15 @@ checkout of the `batyass.github.io` repository — commit and push it to publish
 bun run game:host   # export first, then rebuild dist-game-host/ and push it
 ```
 
-`scripts/build-game-host.mjs` copies the export, splits `index.pck` into three
-parts under 50 MB (GitHub's per-file limit), writes `sw.js`, and patches
-`index.html`. The service worker streams the parts back as one `index.pck`
-response, so the engine never has to hold a 132 MB copy in memory; where a
-service worker is unavailable (some browsers block it in a third-party frame)
-the page joins the parts into a Blob URL instead. `dist-game-host/` is its own
-git checkout of the build repository — commit and push it to publish.
+`scripts/build-game-host.mjs` copies the export, splits `index.pck` into parts
+under 50 MB (GitHub's per-file limit), and patches `index.html`. The page
+fetches the parts in order and joins them into one Blob URL the engine loads as
+its main pack. The parts are requested with the pack size as a query string so
+a stale HTTP cache cannot mix two builds, and the page unregisters the service
+worker earlier builds used — that worker answered every `index.pck` request
+with its own part list, which is how a newer engine ended up loading an older
+pack. `dist-game-host/` is its own git checkout of the build repository —
+commit and push it to publish.
 
 Locally, `public/game/` is still the dev fallback used when `VITE_GAME_URL` is
 empty.

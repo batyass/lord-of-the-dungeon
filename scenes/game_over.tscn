@@ -1,10 +1,19 @@
-[gd_scene format=3 uid="uid://skmn43wtucdx"]
+[gd_scene load_steps=10 format=3]
 
-[ext_resource type="Script" path="res://scenes/game_over.gd" id="1_a13ri"]
-[ext_resource type="PackedScene" uid="uid://dwx7knn8q5clv" path="res://scenes/menu_parallax_background.tscn" id="2_wixbk"]
-[ext_resource type="LabelSettings" uid="uid://d2tud5fpn5upm" path="res://UI/title_text_light.tres" id="3_45dmy"]
-[ext_resource type="PackedScene" uid="uid://0fkoqk68ht8c" path="res://scenes/ui/menu_button.tscn" id="4_4wycl"]
-[ext_resource type="LabelSettings" uid="uid://4i4tknw5kf8w" path="res://UI/regular_text_light.tres" id="4_i660u"]
+[ext_resource type="Script" path="res://scenes/game_over.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/ui/menu_backdrop.tscn" id="2_backdrop"]
+[ext_resource type="StyleBox" path="res://UI/menu_panel.tres" id="3_panel"]
+[ext_resource type="LabelSettings" path="res://UI/menu_kicker.tres" id="4_kicker"]
+[ext_resource type="LabelSettings" path="res://UI/menu_subtitle.tres" id="5_subtitle"]
+[ext_resource type="PackedScene" path="res://scenes/ui/menu_button.tscn" id="6_button"]
+[ext_resource type="PackedScene" path="res://scenes/ui/menu_veil.tscn" id="7_veil"]
+[ext_resource type="FontVariation" path="res://UI/font_display.tres" id="8_font_title"]
+[ext_resource type="PackedScene" path="res://scenes/ui/menu_frame.tscn" id="9_frame"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_defeat"]
+font = ExtResource("8_font_title")
+font_size = 40
+font_color = Color(0.784, 0.333, 0.353, 1)
 
 [node name="game_over" type="Control"]
 layout_mode = 3
@@ -13,48 +22,73 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_a13ri")
+script = ExtResource("1_script")
 
-[node name="ParallaxBackground" parent="." instance=ExtResource("2_wixbk")]
-
-[node name="VBoxContainer" type="VBoxContainer" parent="."]
+[node name="MenuBackdrop" parent="." instance=ExtResource("2_backdrop")]
 layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -182.0
-offset_top = -93.0
-offset_right = 184.0
-offset_bottom = 150.0
+play_menu_theme = false
+
+[node name="MenuVeil" parent="." instance=ExtResource("7_veil")]
+layout_mode = 1
+
+[node name="MenuFrame" parent="." instance=ExtResource("9_frame")]
+layout_mode = 1
+
+[node name="CenterContainer" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Title" type="Label" parent="VBoxContainer"]
+[node name="Panel" type="PanelContainer" parent="CenterContainer"]
+custom_minimum_size = Vector2(620, 300)
 layout_mode = 2
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 5
-theme_override_font_sizes/font_size = 40
-text = "Defeat!"
-label_settings = ExtResource("3_45dmy")
+theme_override_styles/panel = ExtResource("3_panel")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="Kicker" type="Label" parent="CenterContainer/Panel/VBoxContainer"]
+layout_mode = 2
+text = "THE DUNGEON FALLS"
+label_settings = ExtResource("4_kicker")
 horizontal_alignment = 1
 
-[node name="Label" type="Label" parent="VBoxContainer"]
+[node name="Title" type="Label" parent="CenterContainer/Panel/VBoxContainer"]
 layout_mode = 2
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 5
-text = "Maybe you didn't try hard enough?"
-label_settings = ExtResource("4_i660u")
+text = "Defeat"
+label_settings = SubResource("LabelSettings_defeat")
+horizontal_alignment = 1
 
-[node name="Spacer" type="Control" parent="VBoxContainer"]
+[node name="Rule" type="ColorRect" parent="CenterContainer/Panel/VBoxContainer"]
+custom_minimum_size = Vector2(52, 1)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+color = Color(0.784, 0.333, 0.353, 0.7)
+
+[node name="Label" type="Label" parent="CenterContainer/Panel/VBoxContainer"]
+layout_mode = 2
+text = "Maybe you didn't try hard enough?"
+label_settings = ExtResource("5_subtitle")
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Spacer" type="Control" parent="CenterContainer/Panel/VBoxContainer"]
+custom_minimum_size = Vector2(0, 10)
 layout_mode = 2
 size_flags_vertical = 3
+mouse_filter = 2
 
-[node name="BtnReturn" parent="VBoxContainer" instance=ExtResource("4_4wycl")]
+[node name="BtnReturn" parent="CenterContainer/Panel/VBoxContainer" instance=ExtResource("6_button")]
+custom_minimum_size = Vector2(220, 40)
 layout_mode = 2
-text = "Play again?"
-show_hover_pointer = true
-dark = false
+size_flags_horizontal = 4
+text = "Return to the menu"
+font_size = 17
 
-[connection signal="pressed" from="VBoxContainer/BtnReturn" to="." method="_on_button_pressed"]
+[connection signal="pressed" from="CenterContainer/Panel/VBoxContainer/BtnReturn" to="." method="_on_button_pressed"]

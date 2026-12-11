@@ -1,0 +1,11 @@
+[gd_resource type="LabelSettings" load_steps=2 format=3]
+
+[ext_resource type="FontVariation" path="res://UI/font_sans_wide.tres" id="1_font"]
+
+[resource]
+font = ExtResource("1_font")
+font_size = 11
+font_color = Color(0.663, 0.627, 0.537, 1)
+shadow_size = 2
+shadow_color = Color(0, 0, 0, 0.55)
+shadow_offset = Vector2(0, 1)

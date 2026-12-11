@@ -1,24 +1,43 @@
-[gd_scene load_steps=21 format=3]
+[gd_scene load_steps=24 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/hud.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://scenes/ui/unit_card.tscn" id="2_card"]
 [ext_resource type="Resource" path="res://resources/units/bat.tres" id="3_bat"]
 [ext_resource type="Resource" path="res://resources/units/skeleton.tres" id="4_skel"]
 [ext_resource type="Resource" path="res://resources/units/golem.tres" id="5_golem"]
-[ext_resource type="StyleBox" path="res://UI/dungeon_panel.tres" id="6_dungeon_panel"]
-[ext_resource type="FontFile" uid="uid://bi67eh3ngbnui" path="res://fonts/Lora/static/Lora-Bold.ttf" id="7_font"]
+[ext_resource type="FontVariation" path="res://UI/font_display.tres" id="7_title"]
+[ext_resource type="FontVariation" path="res://UI/font_display_hud.tres" id="8_body"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hp_bg"]
-bg_color = Color(0.04, 0.045, 0.07, 0.95)
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_top_panel"]
+content_margin_left = 14.0
+content_margin_top = 6.0
+content_margin_right = 14.0
+content_margin_bottom = 6.0
+bg_color = Color(0.02, 0.018, 0.026, 0.82)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.25, 0.28, 0.38, 0.6)
-corner_radius_top_left = 5
-corner_radius_top_right = 5
-corner_radius_bottom_right = 5
-corner_radius_bottom_left = 5
+border_color = Color(0.847, 0.659, 0.357, 0.38)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+shadow_color = Color(0, 0, 0, 0.55)
+shadow_size = 8
+shadow_offset = Vector2(0, 3)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hp_bg"]
+bg_color = Color(0.02, 0.019, 0.028, 0.95)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.847, 0.659, 0.357, 0.3)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_player_hp_fill"]
 bg_color = Color(0.55, 0.18, 0.82, 1)
@@ -27,219 +46,200 @@ border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.85, 0.45, 1, 0.8)
-corner_radius_top_left = 5
-corner_radius_top_right = 5
-corner_radius_bottom_right = 5
-corner_radius_bottom_left = 5
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_enemy_hp_fill"]
-bg_color = Color(0.88, 0.14, 0.2, 1)
+bg_color = Color(0.8, 0.12, 0.18, 1)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(1, 0.4, 0.4, 0.85)
-corner_radius_top_left = 5
-corner_radius_top_right = 5
-corner_radius_bottom_right = 5
-corner_radius_bottom_left = 5
+border_color = Color(1, 0.42, 0.36, 0.85)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
 
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_bottom_bar"]
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_plinth"]
+content_margin_top = 6.0
+content_margin_bottom = 6.0
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bottom_bar"]
-content_margin_left = 12.0
-content_margin_top = 4.0
-content_margin_right = 12.0
-content_margin_bottom = 4.0
-bg_color = Color(0.04, 0.05, 0.075, 0.78)
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_lane"]
+content_margin_left = 8.0
+content_margin_top = 5.0
+content_margin_right = 8.0
+content_margin_bottom = 5.0
+bg_color = Color(0.03, 0.027, 0.038, 0.8)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.85, 0.58, 0.2, 0.35)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
-shadow_color = Color(0, 0, 0, 0.5)
-shadow_size = 8
-shadow_offset = Vector2(0, 3)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_lane_panel"]
-content_margin_left = 6.0
-content_margin_top = 3.0
-content_margin_right = 6.0
-content_margin_bottom = 3.0
-bg_color = Color(0.045, 0.055, 0.085, 0.72)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.85, 0.58, 0.2, 0.3)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
+border_color = Color(0.847, 0.659, 0.357, 0.26)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_normal"]
-bg_color = Color(0.065, 0.08, 0.12, 0.8)
+bg_color = Color(0.035, 0.032, 0.045, 0.82)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.35, 0.4, 0.5, 0.4)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
+border_color = Color(0.847, 0.659, 0.357, 0.32)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_hover"]
-bg_color = Color(0.1, 0.13, 0.19, 0.9)
+bg_color = Color(0.07, 0.062, 0.075, 0.92)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.9, 0.72, 0.25, 0.75)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
+border_color = Color(0.847, 0.659, 0.357, 0.75)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_pressed"]
-bg_color = Color(0.14, 0.18, 0.26, 0.95)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(1, 0.78, 0.2, 1)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
-shadow_color = Color(0.85, 0.6, 0.15, 0.3)
-shadow_size = 4
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_meteor_normal"]
-content_margin_left = 6.0
-content_margin_top = 4.0
-content_margin_right = 6.0
-content_margin_bottom = 4.0
-bg_color = Color(0.12, 0.045, 0.045, 0.82)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(1, 0.38, 0.12, 0.8)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-shadow_color = Color(0.8, 0.2, 0.05, 0.3)
-shadow_size = 5
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_meteor_hover"]
-content_margin_left = 6.0
-content_margin_top = 4.0
-content_margin_right = 6.0
-content_margin_bottom = 4.0
-bg_color = Color(0.17, 0.065, 0.055, 0.92)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(1, 0.65, 0.2, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-shadow_color = Color(1, 0.35, 0.05, 0.45)
-shadow_size = 7
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_meteor_pressed"]
-content_margin_left = 6.0
-content_margin_top = 4.0
-content_margin_right = 6.0
-content_margin_bottom = 4.0
-bg_color = Color(0.23, 0.08, 0.05, 0.96)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(1, 0.85, 0.3, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_meteor_disabled"]
-content_margin_left = 6.0
-content_margin_top = 4.0
-content_margin_right = 6.0
-content_margin_bottom = 4.0
-bg_color = Color(0.05, 0.05, 0.07, 0.7)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.4, 0.2, 0.15, 0.35)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_banner_panel"]
-content_margin_left = 18.0
-content_margin_top = 8.0
-content_margin_right = 18.0
-content_margin_bottom = 8.0
-bg_color = Color(0.04, 0.048, 0.075, 0.94)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.85, 0.6, 0.22, 0.5)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-shadow_color = Color(0, 0, 0, 0.65)
-shadow_size = 10
-shadow_offset = Vector2(0, 3)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_transition_panel"]
-content_margin_left = 28.0
-content_margin_top = 14.0
-content_margin_right = 28.0
-content_margin_bottom = 14.0
-bg_color = Color(0.035, 0.042, 0.065, 0.96)
+bg_color = Color(0.11, 0.095, 0.09, 0.95)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.95, 0.75, 0.3, 0.75)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
+border_color = Color(0.949, 0.804, 0.533, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_meteor_normal"]
+content_margin_left = 8.0
+content_margin_top = 4.0
+content_margin_right = 8.0
+content_margin_bottom = 4.0
+bg_color = Color(0.09, 0.04, 0.038, 0.86)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.949, 0.6, 0.3, 0.55)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+shadow_color = Color(0.8, 0.2, 0.05, 0.25)
+shadow_size = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_meteor_hover"]
+content_margin_left = 8.0
+content_margin_top = 4.0
+content_margin_right = 8.0
+content_margin_bottom = 4.0
+bg_color = Color(0.14, 0.055, 0.045, 0.94)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 0.78, 0.4, 0.95)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+shadow_color = Color(1, 0.35, 0.05, 0.4)
+shadow_size = 7
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_meteor_pressed"]
+content_margin_left = 8.0
+content_margin_top = 4.0
+content_margin_right = 8.0
+content_margin_bottom = 4.0
+bg_color = Color(0.2, 0.07, 0.045, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.87, 0.55, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_meteor_disabled"]
+content_margin_left = 8.0
+content_margin_top = 4.0
+content_margin_right = 8.0
+content_margin_bottom = 4.0
+bg_color = Color(0.03, 0.028, 0.035, 0.7)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.45, 0.35, 0.28, 0.35)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_banner"]
+content_margin_left = 26.0
+content_margin_top = 12.0
+content_margin_right = 26.0
+content_margin_bottom = 12.0
+bg_color = Color(0.02, 0.019, 0.028, 0.94)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.847, 0.659, 0.357, 0.5)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+shadow_color = Color(0, 0, 0, 0.65)
+shadow_size = 12
+shadow_offset = Vector2(0, 4)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_transition"]
+content_margin_left = 34.0
+content_margin_top = 18.0
+content_margin_right = 34.0
+content_margin_bottom = 18.0
+bg_color = Color(0.018, 0.017, 0.025, 0.96)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.949, 0.804, 0.533, 0.62)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
 shadow_color = Color(0, 0, 0, 0.75)
 shadow_size = 18
 shadow_offset = Vector2(0, 5)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_diff_badge"]
-content_margin_left = 6.0
-content_margin_top = 1.0
-content_margin_right = 6.0
-content_margin_bottom = 1.0
-bg_color = Color(0.06, 0.08, 0.12, 0.8)
+content_margin_left = 8.0
+content_margin_top = 2.0
+content_margin_right = 8.0
+content_margin_bottom = 2.0
+bg_color = Color(0.03, 0.028, 0.038, 0.85)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.35, 0.45, 0.55, 0.4)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
+border_color = Color(0.847, 0.659, 0.357, 0.28)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
 
 [node name="HUD" type="CanvasLayer"]
 script = ExtResource("1_script")
@@ -253,26 +253,76 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
+[node name="FrameTop" type="ColorRect" parent="Control"]
+layout_mode = 1
+anchor_right = 1.0
+offset_left = 18.0
+offset_top = 18.0
+offset_right = -18.0
+offset_bottom = 19.0
+grow_horizontal = 2
+mouse_filter = 2
+color = Color(0.847, 0.659, 0.357, 0.16)
+
+[node name="FrameBottom" type="ColorRect" parent="Control"]
+layout_mode = 1
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 18.0
+offset_top = -19.0
+offset_right = -18.0
+offset_bottom = -18.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+color = Color(0.847, 0.659, 0.357, 0.16)
+
+[node name="FrameLeft" type="ColorRect" parent="Control"]
+layout_mode = 1
+anchor_bottom = 1.0
+offset_left = 18.0
+offset_top = 18.0
+offset_right = 19.0
+offset_bottom = -18.0
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.847, 0.659, 0.357, 0.16)
+
+[node name="FrameRight" type="ColorRect" parent="Control"]
+layout_mode = 1
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -19.0
+offset_top = 18.0
+offset_right = -18.0
+offset_bottom = -18.0
+grow_horizontal = 0
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.847, 0.659, 0.357, 0.16)
+
 [node name="TopBar" type="HBoxContainer" parent="Control"]
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
-offset_left = 20.0
-offset_top = 8.0
-offset_right = -20.0
-offset_bottom = 50.0
+offset_left = 32.0
+offset_top = 26.0
+offset_right = -32.0
+offset_bottom = 80.0
 grow_horizontal = 2
 theme_override_constants/separation = 12
 alignment = 1
 
 [node name="PlayerHPContainer" type="PanelContainer" parent="Control/TopBar"]
-custom_minimum_size = Vector2(280, 42)
+custom_minimum_size = Vector2(250, 54)
 layout_mode = 2
-theme_override_styles/panel = ExtResource("6_dungeon_panel")
+theme_override_styles/panel = SubResource("StyleBoxFlat_top_panel")
 
 [node name="VBox" type="VBoxContainer" parent="Control/TopBar/PlayerHPContainer"]
 layout_mode = 2
-theme_override_constants/separation = 2
+theme_override_constants/separation = 3
 alignment = 1
 
 [node name="HeaderHBox" type="HBoxContainer" parent="Control/TopBar/PlayerHPContainer/VBox"]
@@ -280,9 +330,9 @@ layout_mode = 2
 
 [node name="TitleLabel" type="Label" parent="Control/TopBar/PlayerHPContainer/VBox/HeaderHBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.88, 0.9, 0.95, 1)
-theme_override_fonts/font = ExtResource("7_font")
-theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.878, 0.847, 0.776, 1)
+theme_override_fonts/font = ExtResource("8_body")
+theme_override_font_sizes/font_size = 13
 text = "Underworld Dungeon"
 
 [node name="Spacer" type="Control" parent="Control/TopBar/PlayerHPContainer/VBox/HeaderHBox"]
@@ -291,13 +341,13 @@ size_flags_horizontal = 3
 
 [node name="BadgeLabel" type="Label" parent="Control/TopBar/PlayerHPContainer/VBox/HeaderHBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.72, 0.55, 0.95, 0.95)
-theme_override_fonts/font = ExtResource("7_font")
-theme_override_font_sizes/font_size = 9
+theme_override_colors/font_color = Color(0.78, 0.62, 1, 1)
+theme_override_fonts/font = ExtResource("8_body")
+theme_override_font_sizes/font_size = 11
 text = "PLAYER"
 
 [node name="ProgressBar" type="ProgressBar" parent="Control/TopBar/PlayerHPContainer/VBox"]
-custom_minimum_size = Vector2(0, 18)
+custom_minimum_size = Vector2(0, 20)
 layout_mode = 2
 size_flags_vertical = 1
 theme_override_styles/background = SubResource("StyleBoxFlat_hp_bg")
@@ -314,46 +364,47 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.08, 1)
-theme_override_constants/outline_size = 3
-theme_override_fonts/font = ExtResource("7_font")
-theme_override_font_sizes/font_size = 10
+theme_override_colors/font_outline_color = Color(0.04, 0.035, 0.03, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("8_body")
+theme_override_font_sizes/font_size = 12
 text = "2500 / 2500 HP"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="CenterPanel" type="PanelContainer" parent="Control/TopBar"]
-custom_minimum_size = Vector2(400, 42)
+custom_minimum_size = Vector2(456, 54)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_styles/panel = ExtResource("6_dungeon_panel")
+theme_override_styles/panel = SubResource("StyleBoxFlat_top_panel")
 
 [node name="CenterHBox" type="HBoxContainer" parent="Control/TopBar/CenterPanel"]
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 6
 alignment = 1
 
 [node name="LevelContainer" type="VBoxContainer" parent="Control/TopBar/CenterPanel/CenterHBox"]
+custom_minimum_size = Vector2(166, 0)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 0
+theme_override_constants/separation = 1
 alignment = 1
 
 [node name="LevelTag" type="Label" parent="Control/TopBar/CenterPanel/CenterHBox/LevelContainer"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.65, 0.72, 0.8, 0.75)
-theme_override_fonts/font = ExtResource("7_font")
-theme_override_font_sizes/font_size = 8
+theme_override_colors/font_color = Color(0.78, 0.745, 0.663, 1)
+theme_override_fonts/font = ExtResource("8_body")
+theme_override_font_sizes/font_size = 11
 text = "LEVEL 1"
 horizontal_alignment = 1
 
 [node name="LevelLabel" type="Label" parent="Control/TopBar/CenterPanel/CenterHBox/LevelContainer"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.42, 0.28, 1)
-theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.08, 1)
-theme_override_constants/outline_size = 3
-theme_override_fonts/font = ExtResource("7_font")
-theme_override_font_sizes/font_size = 11
+theme_override_colors/font_outline_color = Color(0.04, 0.035, 0.03, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("7_title")
+theme_override_font_sizes/font_size = 13
 text = "The Underworld"
 horizontal_alignment = 1
 
@@ -361,27 +412,27 @@ horizontal_alignment = 1
 layout_mode = 2
 
 [node name="WaveContainer" type="VBoxContainer" parent="Control/TopBar/CenterPanel/CenterHBox"]
+custom_minimum_size = Vector2(198, 0)
 layout_mode = 2
 size_flags_horizontal = 3
-size_flags_stretch_ratio = 1.1
-theme_override_constants/separation = 0
+theme_override_constants/separation = 1
 alignment = 1
 
 [node name="WaveTag" type="Label" parent="Control/TopBar/CenterPanel/CenterHBox/WaveContainer"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.65, 0.72, 0.8, 0.75)
-theme_override_fonts/font = ExtResource("7_font")
-theme_override_font_sizes/font_size = 8
+theme_override_colors/font_color = Color(0.78, 0.745, 0.663, 1)
+theme_override_fonts/font = ExtResource("8_body")
+theme_override_font_sizes/font_size = 10
 text = "WAVE 1 / 3  ● ○ ○"
 horizontal_alignment = 1
 
 [node name="WaveLabel" type="Label" parent="Control/TopBar/CenterPanel/CenterHBox/WaveContainer"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.75, 0.2, 1)
-theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.08, 1)
-theme_override_constants/outline_size = 3
-theme_override_fonts/font = ExtResource("7_font")
-theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.949, 0.804, 0.533, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.035, 0.03, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("7_title")
+theme_override_font_sizes/font_size = 13
 text = "WAVE 1: SCOUTS"
 horizontal_alignment = 1
 
@@ -389,26 +440,27 @@ horizontal_alignment = 1
 layout_mode = 2
 
 [node name="DifficultyContainer" type="VBoxContainer" parent="Control/TopBar/CenterPanel/CenterHBox"]
+custom_minimum_size = Vector2(96, 0)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 0
+theme_override_constants/separation = 1
 alignment = 1
 
 [node name="DifficultyTag" type="Label" parent="Control/TopBar/CenterPanel/CenterHBox/DifficultyContainer"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.65, 0.72, 0.8, 0.75)
-theme_override_fonts/font = ExtResource("7_font")
-theme_override_font_sizes/font_size = 8
+theme_override_colors/font_color = Color(0.78, 0.745, 0.663, 1)
+theme_override_fonts/font = ExtResource("8_body")
+theme_override_font_sizes/font_size = 11
 text = "DIFFICULTY"
 horizontal_alignment = 1
 
 [node name="DifficultyLabel" type="Label" parent="Control/TopBar/CenterPanel/CenterHBox/DifficultyContainer"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.32, 0.84, 0.52, 1)
-theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.08, 1)
-theme_override_constants/outline_size = 3
-theme_override_fonts/font = ExtResource("7_font")
-theme_override_font_sizes/font_size = 11
+theme_override_colors/font_outline_color = Color(0.04, 0.035, 0.03, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("7_title")
+theme_override_font_sizes/font_size = 13
 text = "NORMAL"
 horizontal_alignment = 1
 
@@ -416,37 +468,38 @@ horizontal_alignment = 1
 layout_mode = 2
 
 [node name="GoldContainer" type="VBoxContainer" parent="Control/TopBar/CenterPanel/CenterHBox"]
+custom_minimum_size = Vector2(142, 0)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 0
+theme_override_constants/separation = 1
 alignment = 1
 
 [node name="GoldTag" type="Label" parent="Control/TopBar/CenterPanel/CenterHBox/GoldContainer"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.65, 0.72, 0.8, 0.75)
-theme_override_fonts/font = ExtResource("7_font")
-theme_override_font_sizes/font_size = 8
+theme_override_colors/font_color = Color(0.78, 0.745, 0.663, 1)
+theme_override_fonts/font = ExtResource("8_body")
+theme_override_font_sizes/font_size = 11
 text = "TREASURY"
 horizontal_alignment = 1
 
 [node name="GoldLabel" type="Label" parent="Control/TopBar/CenterPanel/CenterHBox/GoldContainer"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.85, 0.2, 1)
-theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.08, 1)
-theme_override_constants/outline_size = 3
-theme_override_fonts/font = ExtResource("7_font")
-theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.949, 0.804, 0.533, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.035, 0.03, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("7_title")
+theme_override_font_sizes/font_size = 13
 text = "🪙 100g (+3/s)"
 horizontal_alignment = 1
 
 [node name="EnemyHPContainer" type="PanelContainer" parent="Control/TopBar"]
-custom_minimum_size = Vector2(280, 42)
+custom_minimum_size = Vector2(250, 54)
 layout_mode = 2
-theme_override_styles/panel = ExtResource("6_dungeon_panel")
+theme_override_styles/panel = SubResource("StyleBoxFlat_top_panel")
 
 [node name="VBox" type="VBoxContainer" parent="Control/TopBar/EnemyHPContainer"]
 layout_mode = 2
-theme_override_constants/separation = 2
+theme_override_constants/separation = 3
 alignment = 1
 
 [node name="HeaderHBox" type="HBoxContainer" parent="Control/TopBar/EnemyHPContainer/VBox"]
@@ -454,9 +507,9 @@ layout_mode = 2
 
 [node name="BadgeLabel" type="Label" parent="Control/TopBar/EnemyHPContainer/VBox/HeaderHBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.95, 0.35, 0.35, 0.9)
-theme_override_fonts/font = ExtResource("7_font")
-theme_override_font_sizes/font_size = 9
+theme_override_colors/font_color = Color(1, 0.5, 0.44, 1)
+theme_override_fonts/font = ExtResource("8_body")
+theme_override_font_sizes/font_size = 11
 text = "ENEMY"
 
 [node name="Spacer" type="Control" parent="Control/TopBar/EnemyHPContainer/VBox/HeaderHBox"]
@@ -465,13 +518,13 @@ size_flags_horizontal = 3
 
 [node name="TitleLabel" type="Label" parent="Control/TopBar/EnemyHPContainer/VBox/HeaderHBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.88, 0.9, 0.95, 1)
-theme_override_fonts/font = ExtResource("7_font")
-theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.878, 0.847, 0.776, 1)
+theme_override_fonts/font = ExtResource("8_body")
+theme_override_font_sizes/font_size = 13
 text = "Celestial Portal"
 
 [node name="EnemyProgressBar" type="ProgressBar" parent="Control/TopBar/EnemyHPContainer/VBox"]
-custom_minimum_size = Vector2(0, 18)
+custom_minimum_size = Vector2(0, 20)
 layout_mode = 2
 size_flags_vertical = 1
 theme_override_styles/background = SubResource("StyleBoxFlat_hp_bg")
@@ -488,10 +541,10 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.08, 1)
-theme_override_constants/outline_size = 3
-theme_override_fonts/font = ExtResource("7_font")
-theme_override_font_sizes/font_size = 10
+theme_override_colors/font_outline_color = Color(0.04, 0.035, 0.03, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("8_body")
+theme_override_font_sizes/font_size = 12
 text = "2500 / 2500 HP"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -502,75 +555,75 @@ modulate = Color(1, 1, 1, 0)
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
-offset_top = 58.0
-offset_bottom = 142.0
+offset_top = 104.0
+offset_bottom = 216.0
 grow_horizontal = 2
 mouse_filter = 2
 
 [node name="WaveBannerPanel" type="PanelContainer" parent="Control/WaveBanner"]
-custom_minimum_size = Vector2(440, 0)
+custom_minimum_size = Vector2(520, 0)
 layout_mode = 2
 mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_banner_panel")
+theme_override_styles/panel = SubResource("StyleBoxFlat_banner")
 
 [node name="VBox" type="VBoxContainer" parent="Control/WaveBanner/WaveBannerPanel"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 2
+theme_override_constants/separation = 4
 alignment = 1
 
 [node name="HeaderHBox" type="HBoxContainer" parent="Control/WaveBanner/WaveBannerPanel/VBox"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 10
 alignment = 1
 
 [node name="WaveBannerLevelTag" type="Label" parent="Control/WaveBanner/WaveBannerPanel/VBox/HeaderHBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.42, 0.28, 1)
-theme_override_fonts/font = ExtResource("7_font")
-theme_override_font_sizes/font_size = 10
+theme_override_fonts/font = ExtResource("8_body")
+theme_override_font_sizes/font_size = 11
 text = "THE UNDERWORLD"
 horizontal_alignment = 1
 
 [node name="HeaderSep" type="Label" parent="Control/WaveBanner/WaveBannerPanel/VBox/HeaderHBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.5, 0.55, 0.65, 0.7)
-theme_override_fonts/font = ExtResource("7_font")
-theme_override_font_sizes/font_size = 10
+theme_override_colors/font_color = Color(0.663, 0.627, 0.537, 0.8)
+theme_override_fonts/font = ExtResource("8_body")
+theme_override_font_sizes/font_size = 11
 text = "•"
 
 [node name="WaveBannerDiffBadge" type="Label" parent="Control/WaveBanner/WaveBannerPanel/VBox/HeaderHBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.32, 0.84, 0.52, 1)
-theme_override_fonts/font = ExtResource("7_font")
-theme_override_font_sizes/font_size = 10
+theme_override_fonts/font = ExtResource("8_body")
+theme_override_font_sizes/font_size = 11
 text = "DIFFICULTY: NORMAL"
 horizontal_alignment = 1
 
 [node name="WaveBannerTitle" type="Label" parent="Control/WaveBanner/WaveBannerPanel/VBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.9, 0.38, 1)
-theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.08, 1)
-theme_override_constants/outline_size = 4
-theme_override_fonts/font = ExtResource("7_font")
-theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.949, 0.804, 0.533, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.035, 0.03, 1)
+theme_override_constants/outline_size = 5
+theme_override_fonts/font = ExtResource("7_title")
+theme_override_font_sizes/font_size = 22
 text = "WAVE 1 / 3"
 horizontal_alignment = 1
 
 [node name="WaveBannerSubtitle" type="Label" parent="Control/WaveBanner/WaveBannerPanel/VBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.85, 0.9, 0.96, 0.9)
-theme_override_fonts/font = ExtResource("7_font")
-theme_override_font_sizes/font_size = 10
+theme_override_colors/font_color = Color(0.878, 0.847, 0.776, 0.9)
+theme_override_fonts/font = ExtResource("8_body")
+theme_override_font_sizes/font_size = 11
 text = "SCOUTS • RECONNAISSANCE ASSAULT"
 horizontal_alignment = 1
 
 [node name="WaveBannerPips" type="Label" parent="Control/WaveBanner/WaveBannerPanel/VBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.78, 0.22, 0.95)
-theme_override_fonts/font = ExtResource("7_font")
-theme_override_font_sizes/font_size = 10
+theme_override_colors/font_color = Color(0.949, 0.804, 0.533, 0.95)
+theme_override_fonts/font = ExtResource("8_body")
+theme_override_font_sizes/font_size = 11
 text = "● ○ ○"
 horizontal_alignment = 1
 
@@ -593,7 +646,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0.02, 0.03, 0.05, 0.5)
+color = Color(0.012, 0.011, 0.018, 0.55)
 
 [node name="Center" type="CenterContainer" parent="Control/LevelTransition"]
 layout_mode = 1
@@ -605,61 +658,61 @@ grow_vertical = 2
 mouse_filter = 2
 
 [node name="LevelTransPanel" type="PanelContainer" parent="Control/LevelTransition/Center"]
-custom_minimum_size = Vector2(520, 0)
+custom_minimum_size = Vector2(600, 0)
 layout_mode = 2
 mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_transition_panel")
+theme_override_styles/panel = SubResource("StyleBoxFlat_transition")
 
 [node name="VBox" type="VBoxContainer" parent="Control/LevelTransition/Center/LevelTransPanel"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 8
 alignment = 1
 
 [node name="LevelTransKicker" type="Label" parent="Control/LevelTransition/Center/LevelTransPanel/VBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.8, 0.3, 0.9)
-theme_override_fonts/font = ExtResource("7_font")
+theme_override_colors/font_color = Color(0.949, 0.804, 0.533, 0.9)
+theme_override_fonts/font = ExtResource("8_body")
 theme_override_font_sizes/font_size = 11
 text = "✦ LEVEL TRANSITION • NEW REALM ✦"
 horizontal_alignment = 1
 
 [node name="LevelTransTitle" type="Label" parent="Control/LevelTransition/Center/LevelTransPanel/VBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.08, 1)
-theme_override_constants/outline_size = 5
-theme_override_fonts/font = ExtResource("7_font")
-theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.949, 0.804, 0.533, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.035, 0.03, 1)
+theme_override_constants/outline_size = 6
+theme_override_fonts/font = ExtResource("7_title")
+theme_override_font_sizes/font_size = 26
 text = "LEVEL 1: THE UNDERWORLD"
 horizontal_alignment = 1
 
 [node name="LevelTransSubtitle" type="Label" parent="Control/LevelTransition/Center/LevelTransPanel/VBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.82, 0.88, 0.94, 0.85)
-theme_override_fonts/font = ExtResource("7_font")
-theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.878, 0.847, 0.776, 0.85)
+theme_override_fonts/font = ExtResource("8_body")
+theme_override_font_sizes/font_size = 13
 text = "Abyssal Depths • Infernal Swarm"
 horizontal_alignment = 1
 
 [node name="DiffHBox" type="HBoxContainer" parent="Control/LevelTransition/Center/LevelTransPanel/VBox"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 8
 alignment = 1
 
 [node name="DiffTag" type="Label" parent="Control/LevelTransition/Center/LevelTransPanel/VBox/DiffHBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.65, 0.72, 0.8, 0.8)
-theme_override_fonts/font = ExtResource("7_font")
-theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.663, 0.627, 0.537, 0.9)
+theme_override_fonts/font = ExtResource("8_body")
+theme_override_font_sizes/font_size = 12
 text = "Active Difficulty:"
 
 [node name="LevelTransDiffBadge" type="Label" parent="Control/LevelTransition/Center/LevelTransPanel/VBox/DiffHBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.32, 0.84, 0.52, 1)
-theme_override_fonts/font = ExtResource("7_font")
-theme_override_font_sizes/font_size = 11
+theme_override_fonts/font = ExtResource("8_body")
+theme_override_font_sizes/font_size = 12
 text = "NORMAL (×1.0)"
 
 [node name="BottomBar" type="PanelContainer" parent="Control"]
@@ -668,27 +721,27 @@ anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 32.0
-offset_top = -68.0
-offset_right = -32.0
-offset_bottom = -10.0
+offset_left = 24.0
+offset_top = -112.0
+offset_right = -24.0
+offset_bottom = -16.0
 grow_horizontal = 2
 grow_vertical = 0
-theme_override_styles/panel = SubResource("StyleBoxEmpty_bottom_bar")
+theme_override_styles/panel = SubResource("StyleBoxEmpty_plinth")
 
 [node name="HBox" type="HBoxContainer" parent="Control/BottomBar"]
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 12
 alignment = 1
 
 [node name="LaneSelector" type="PanelContainer" parent="Control/BottomBar/HBox"]
-custom_minimum_size = Vector2(204, 48)
+custom_minimum_size = Vector2(240, 84)
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_lane_panel")
+theme_override_styles/panel = SubResource("StyleBoxFlat_lane")
 
 [node name="LaneVBox" type="VBoxContainer" parent="Control/BottomBar/HBox/LaneSelector"]
 layout_mode = 2
-theme_override_constants/separation = 2
+theme_override_constants/separation = 4
 alignment = 1
 
 [node name="HeaderHBox" type="HBoxContainer" parent="Control/BottomBar/HBox/LaneSelector/LaneVBox"]
@@ -696,9 +749,9 @@ layout_mode = 2
 
 [node name="TitleLabel" type="Label" parent="Control/BottomBar/HBox/LaneSelector/LaneVBox/HeaderHBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.65, 0.72, 0.8, 1)
-theme_override_fonts/font = ExtResource("7_font")
-theme_override_font_sizes/font_size = 9
+theme_override_colors/font_color = Color(0.78, 0.745, 0.663, 1)
+theme_override_fonts/font = ExtResource("8_body")
+theme_override_font_sizes/font_size = 11
 text = "DEPLOY LANE"
 
 [node name="Spacer" type="Control" parent="Control/BottomBar/HBox/LaneSelector/LaneVBox/HeaderHBox"]
@@ -707,24 +760,27 @@ size_flags_horizontal = 3
 
 [node name="ActiveLaneBadge" type="Label" parent="Control/BottomBar/HBox/LaneSelector/LaneVBox/HeaderHBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.78, 0.22, 1)
-theme_override_fonts/font = ExtResource("7_font")
-theme_override_font_sizes/font_size = 9
+theme_override_colors/font_color = Color(0.949, 0.804, 0.533, 1)
+theme_override_fonts/font = ExtResource("8_body")
+theme_override_font_sizes/font_size = 11
 text = "ACTIVE: MID [W]"
 horizontal_alignment = 2
 
 [node name="ButtonsHBox" type="HBoxContainer" parent="Control/BottomBar/HBox/LaneSelector/LaneVBox"]
 layout_mode = 2
-theme_override_constants/separation = 4
+size_flags_vertical = 3
+theme_override_constants/separation = 6
 alignment = 1
 
 [node name="BtnLaneTop" type="Button" parent="Control/BottomBar/HBox/LaneSelector/LaneVBox/ButtonsHBox"]
-custom_minimum_size = Vector2(58, 26)
+custom_minimum_size = Vector2(70, 56)
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 3
 focus_mode = 0
-theme_override_fonts/font = ExtResource("7_font")
-theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.663, 0.627, 0.537, 1)
+theme_override_fonts/font = ExtResource("8_body")
+theme_override_font_sizes/font_size = 13
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
@@ -732,12 +788,14 @@ toggle_mode = true
 text = "[Q] Top"
 
 [node name="BtnLaneMid" type="Button" parent="Control/BottomBar/HBox/LaneSelector/LaneVBox/ButtonsHBox"]
-custom_minimum_size = Vector2(58, 26)
+custom_minimum_size = Vector2(70, 56)
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 3
 focus_mode = 0
-theme_override_fonts/font = ExtResource("7_font")
-theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.663, 0.627, 0.537, 1)
+theme_override_fonts/font = ExtResource("8_body")
+theme_override_font_sizes/font_size = 13
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
@@ -746,12 +804,14 @@ button_pressed = true
 text = "[W] Mid"
 
 [node name="BtnLaneBot" type="Button" parent="Control/BottomBar/HBox/LaneSelector/LaneVBox/ButtonsHBox"]
-custom_minimum_size = Vector2(58, 26)
+custom_minimum_size = Vector2(70, 56)
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 3
 focus_mode = 0
-theme_override_fonts/font = ExtResource("7_font")
-theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.663, 0.627, 0.537, 1)
+theme_override_fonts/font = ExtResource("8_body")
+theme_override_font_sizes/font_size = 13
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
@@ -782,18 +842,42 @@ visible = false
 layout_mode = 2
 
 [node name="MeteorButton" type="Button" parent="Control/BottomBar/HBox"]
-custom_minimum_size = Vector2(104, 48)
+custom_minimum_size = Vector2(140, 84)
 layout_mode = 2
 focus_mode = 0
-theme_override_colors/font_color = Color(1, 0.68, 0.25, 1)
-theme_override_colors/font_pressed_color = Color(1, 0.85, 0.4, 1)
-theme_override_colors/font_hover_color = Color(1, 0.8, 0.3, 1)
-theme_override_colors/font_disabled_color = Color(0.55, 0.5, 0.5, 0.7)
-theme_override_fonts/font = ExtResource("7_font")
-theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(1, 0.78, 0.4, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.9, 0.6, 1)
+theme_override_colors/font_hover_color = Color(1, 0.86, 0.52, 1)
+theme_override_colors/font_disabled_color = Color(0.55, 0.5, 0.5, 0.75)
+theme_override_fonts/font = ExtResource("8_body")
+theme_override_font_sizes/font_size = 14
 theme_override_styles/normal = SubResource("StyleBoxFlat_meteor_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_meteor_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_meteor_pressed")
 theme_override_styles/disabled = SubResource("StyleBoxFlat_meteor_disabled")
 text = "METEOR
 [SPACE]"
+
+[node name="PauseButton" type="Button" parent="Control"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -124.0
+offset_top = -107.0
+offset_right = -40.0
+offset_bottom = -23.0
+grow_horizontal = 0
+grow_vertical = 0
+focus_mode = 0
+theme_override_colors/font_color = Color(0.949, 0.804, 0.533, 1)
+theme_override_colors/font_hover_color = Color(1, 0.92, 0.7, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.96, 0.82, 1)
+theme_override_fonts/font = ExtResource("8_body")
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
+text = "PAUSE"

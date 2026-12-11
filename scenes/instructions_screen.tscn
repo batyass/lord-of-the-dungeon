@@ -1,17 +1,16 @@
-[gd_scene format=3 uid="uid://ca86sp4x6dnrj"]
+[gd_scene load_steps=11 format=3]
 
-[ext_resource type="Script" path="res://scenes/instructions_screen.gd" id="1_o4ra7"]
-[ext_resource type="PackedScene" uid="uid://dwx7knn8q5clv" path="res://scenes/menu_parallax_background.tscn" id="2_6y5u0"]
-[ext_resource type="LabelSettings" uid="uid://chnsy2dt5a4rw" path="res://UI/title_text.tres" id="3_w7x26"]
-[ext_resource type="PackedScene" uid="uid://0fkoqk68ht8c" path="res://scenes/ui/menu_button.tscn" id="4_d5krd"]
-[ext_resource type="LabelSettings" uid="uid://bq7rf2ulwh2gg" path="res://UI/regular_text.tres" id="4_i8nm2"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fh4jt"]
-bg_color = Color(1, 1, 1, 0.72549)
-corner_radius_top_left = 32
-corner_radius_top_right = 32
-corner_radius_bottom_right = 32
-corner_radius_bottom_left = 32
+[ext_resource type="Script" path="res://scenes/instructions_screen.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/ui/menu_backdrop.tscn" id="2_backdrop"]
+[ext_resource type="LabelSettings" path="res://UI/menu_screen_title.tres" id="3_title"]
+[ext_resource type="LabelSettings" path="res://UI/menu_kicker.tres" id="4_kicker"]
+[ext_resource type="LabelSettings" path="res://UI/menu_body.tres" id="5_body"]
+[ext_resource type="LabelSettings" path="res://UI/menu_muted.tres" id="6_muted"]
+[ext_resource type="StyleBox" path="res://UI/menu_panel.tres" id="7_panel"]
+[ext_resource type="StyleBox" path="res://UI/menu_card_inner.tres" id="8_card"]
+[ext_resource type="PackedScene" path="res://scenes/ui/menu_button.tscn" id="9_button"]
+[ext_resource type="PackedScene" path="res://scenes/ui/menu_veil.tscn" id="10_veil"]
+[ext_resource type="PackedScene" path="res://scenes/ui/menu_frame.tscn" id="11_frame"]
 
 [node name="instructions_screen" type="Control"]
 layout_mode = 3
@@ -20,76 +19,106 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_o4ra7")
+script = ExtResource("1_script")
 
-[node name="ParallaxBackground" parent="." instance=ExtResource("2_6y5u0")]
-
-[node name="Panel" type="Panel" parent="."]
+[node name="MenuBackdrop" parent="." instance=ExtResource("2_backdrop")]
 layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
-anchor_bottom = 1.0
-offset_left = -369.0
-offset_top = -607.0
-offset_right = 369.0
-offset_bottom = -45.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_fh4jt")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="Panel"]
+[node name="MenuVeil" parent="." instance=ExtResource("10_veil")]
+layout_mode = 1
+
+[node name="MenuFrame" parent="." instance=ExtResource("11_frame")]
+layout_mode = 1
+
+[node name="CenterContainer" type="CenterContainer" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 80.0
-offset_top = 10.0
-offset_right = -80.0
-offset_bottom = 34.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Title" type="Label" parent="Panel/VBoxContainer"]
-visible = false
+[node name="Panel" type="PanelContainer" parent="CenterContainer"]
+custom_minimum_size = Vector2(760, 0)
 layout_mode = 2
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 5
-theme_override_font_sizes/font_size = 40
-text = "Instructions"
-label_settings = ExtResource("3_w7x26")
+theme_override_styles/panel = ExtResource("7_panel")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Kicker" type="Label" parent="CenterContainer/Panel/VBoxContainer"]
+layout_mode = 2
+text = "SURVIVE  ·  SUMMON  ·  ASCEND"
+label_settings = ExtResource("4_kicker")
 horizontal_alignment = 1
 
-[node name="Label" type="Label" parent="Panel/VBoxContainer"]
+[node name="Title" type="Label" parent="CenterContainer/Panel/VBoxContainer"]
 layout_mode = 2
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 5
-text = "The goal of the game is to survive and destroy the enemy base.
+text = "How to Play"
+label_settings = ExtResource("3_title")
+horizontal_alignment = 1
 
-The game is divided in 5 ages. To move to the next age, you need 
-Xp points. To gain these points, you have to kill enemy units.
-
-You also gain Xp points when one of your units is killed. You can 
-also build defences. Finding the balance between defence and 
-offence is the key.
-
-You will also be able to use a special attack. This attack will need 
-time to be available again after you use it. Each age have its own 
-special attack.
-
-You cannot repair your base, but it will gain health points 
-everytime you evolve to the next age. Protect your base at all cost!"
-label_settings = ExtResource("4_i8nm2")
-
-[node name="Spacer" type="Control" parent="Panel/VBoxContainer"]
-custom_minimum_size = Vector2(0, 12)
+[node name="Divider" type="ColorRect" parent="CenterContainer/Panel/VBoxContainer"]
+custom_minimum_size = Vector2(52, 1)
 layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+color = Color(0.851, 0.678, 0.369, 0.65)
 
-[node name="BtnReturn" parent="Panel/VBoxContainer" instance=ExtResource("4_d5krd")]
+[node name="Intro" type="Label" parent="CenterContainer/Panel/VBoxContainer"]
 layout_mode = 2
-text = "Click here to return to the menu"
-show_hover_pointer = true
-dark = true
+text = "You are the Lord of the Dungeon. The underworld, the surface and the heavens will send their champions to tear down your gate. Hold the line, repel every wave, and the three realms will kneel."
+label_settings = ExtResource("5_body")
+autowrap_mode = 3
 
-[connection signal="pressed" from="Panel/VBoxContainer/BtnReturn" to="." method="_on_button_pressed"]
+[node name="ControlsCard" type="PanelContainer" parent="CenterContainer/Panel/VBoxContainer"]
+layout_mode = 2
+theme_override_styles/panel = ExtResource("8_card")
+
+[node name="VBox" type="VBoxContainer" parent="CenterContainer/Panel/VBoxContainer/ControlsCard"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Header" type="Label" parent="CenterContainer/Panel/VBoxContainer/ControlsCard/VBox"]
+layout_mode = 2
+text = "CONTROLS"
+label_settings = ExtResource("4_kicker")
+
+[node name="Lanes" type="Label" parent="CenterContainer/Panel/VBoxContainer/ControlsCard/VBox"]
+layout_mode = 2
+text = "Q / W / E   —   choose the top, middle or bottom lane"
+label_settings = ExtResource("5_body")
+autowrap_mode = 3
+
+[node name="Summon" type="Label" parent="CenterContainer/Panel/VBoxContainer/ControlsCard/VBox"]
+layout_mode = 2
+text = "1 / 2 / 3   —   summon a unit from the bar"
+label_settings = ExtResource("5_body")
+autowrap_mode = 3
+
+[node name="Meteor" type="Label" parent="CenterContainer/Panel/VBoxContainer/ControlsCard/VBox"]
+layout_mode = 2
+text = "SPACE   —   call down the meteor"
+label_settings = ExtResource("5_body")
+autowrap_mode = 3
+
+[node name="Tip" type="Label" parent="CenterContainer/Panel/VBoxContainer"]
+layout_mode = 2
+text = "Gold flows with time. Spend it before the next wave breaks — and keep a defender at the gate."
+label_settings = ExtResource("6_muted")
+autowrap_mode = 3
+
+[node name="Spacer" type="Control" parent="CenterContainer/Panel/VBoxContainer"]
+custom_minimum_size = Vector2(0, 6)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="BtnReturn" parent="CenterContainer/Panel/VBoxContainer" instance=ExtResource("9_button")]
+custom_minimum_size = Vector2(160, 40)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Back"
+font_size = 17
+
+[connection signal="pressed" from="CenterContainer/Panel/VBoxContainer/BtnReturn" to="." method="_on_button_pressed"]

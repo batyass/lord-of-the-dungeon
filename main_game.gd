@@ -174,5 +174,5 @@ func _on_ai_change_age():
 
 
 func _on_button_pressed() -> void:
-	MusicManager.audioStreamPlayer.stop()
+	MusicManager.stop_music(1.0)
 	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")

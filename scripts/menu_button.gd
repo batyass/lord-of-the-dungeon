@@ -3,25 +3,39 @@ extends Control
 
 signal pressed
 
+## Every menu entry joins this group so a single highlight can travel the whole
+## screen, even when the rows live in different containers.
+const ROW_GROUP := "menu_rows"
+
 @export_category("Settings")
 @export var text: String = "NEW BUTTON"
-@export var font_size: int = 26
+@export var font_size: int = 22
 @export var hover_pointer_offset: float = 16.0
-@export var default_color: Color = Color(0.92, 0.93, 0.96, 1.0)
-@export var hover_color: Color = Color(1.0, 0.76, 0.22, 1.0)
+@export var default_color: Color = Color(0.851, 0.804, 0.706, 1.0)
+@export var hover_color: Color = Color(0.933, 0.82, 0.596, 1.0)
+## Left-aligned rows read like the vertical lists of a FromSoftware menu. The
+## diamond marker and the gold band then give the row its selected look.
+@export var left_aligned: bool = false
+@export var indent: float = 30.0
 
 @export_category("ButtonElements")
 @export var button: Button
 @export var label_background_nodes: Array[Label]
 @export var label_foreground_node: Label
-@export var show_hover_pointer: bool = true
+@export var focus_rule: ColorRect
+@export var row_band: CanvasItem
+@export var marker: CanvasItem
+@export var show_hover_pointer: bool = false
 @export var hover_pointer: Control
 @export var dark: bool = false
 
 var editor_update_previous_text: String
-var _is_hovered_or_focused: bool = false
+var _mouse_inside: bool = false
+var _keyboard_focus: bool = false
 
 func _ready() -> void:
+	if not is_in_group(ROW_GROUP):
+		add_to_group(ROW_GROUP)
 	if dark:
 		default_color = Color(0.15, 0.15, 0.18, 1.0)
 		for label_node in label_background_nodes:
@@ -29,32 +43,132 @@ func _ready() -> void:
 				label_node.visible = false
 	if is_instance_valid(hover_pointer):
 		hover_pointer.pivot_offset = Vector2.ZERO
+	if is_instance_valid(focus_rule):
+		focus_rule.visible = false
+	if is_instance_valid(row_band):
+		row_band.visible = false
+	if is_instance_valid(marker):
+		marker.visible = false
+	_apply_alignment()
 	set_text(text)
-	_on_button_exited()
-	
+	_refresh_look()
+
 	if button:
 		button.focus_mode = Control.FOCUS_NONE
 		button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-		button.mouse_entered.connect(_on_button_enter)
-		button.mouse_exited.connect(_on_button_exited)
-		button.focus_entered.connect(_on_button_enter)
-		button.focus_exited.connect(_on_button_exited)
+		button.mouse_entered.connect(_on_mouse_entered)
+		button.mouse_exited.connect(_on_mouse_exited)
 		button.pressed.connect(_on_button_pressed)
-	
+
 	focus_entered.connect(_on_focus_entered)
+	focus_exited.connect(_on_focus_exited)
 	resized.connect(_update_pointer_position)
 
 func _process(_delta: float) -> void:
 	if not Engine.is_editor_hint():
 		return
-	
+
 	if text != editor_update_previous_text:
 		editor_update_previous_text = text
 		set_text(text)
 
+func _apply_alignment() -> void:
+	if not is_instance_valid(label_foreground_node):
+		return
+	if left_aligned:
+		label_foreground_node.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		label_foreground_node.offset_left = indent
+		label_foreground_node.offset_right = -8.0
+		if is_instance_valid(focus_rule):
+			focus_rule.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+			focus_rule.offset_left = indent
+			focus_rule.offset_top = -5.0
+			focus_rule.offset_right = -12.0
+			focus_rule.offset_bottom = -4.0
+	else:
+		label_foreground_node.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label_foreground_node.offset_left = 0.0
+		label_foreground_node.offset_right = 0.0
+
+func _set_selected_look(active: bool) -> void:
+	if is_instance_valid(row_band):
+		row_band.visible = active
+	if is_instance_valid(marker):
+		marker.visible = active
+	# List rows already carry the gold band and the diamond, so the underline
+	# stays for the centred buttons only.
+	if is_instance_valid(focus_rule) and not left_aligned:
+		focus_rule.visible = active
+
+## One row of a list is lit at a time: the pointer wins over the keyboard focus,
+## so sliding the mouse never leaves two highlights on screen.
+func _is_selected() -> bool:
+	if _mouse_inside:
+		return true
+	return _keyboard_focus and not _sibling_is_hovered()
+
+func _sibling_is_hovered() -> bool:
+	var tree := get_tree()
+	if tree == null:
+		return false
+	for other in tree.get_nodes_in_group(ROW_GROUP):
+		if other == self or not is_instance_valid(other):
+			continue
+		if other.get("_mouse_inside") == true:
+			return true
+	return false
+
+func _refresh_look() -> void:
+	var selected := _is_selected()
+	if is_instance_valid(label_foreground_node) and label_foreground_node.label_settings:
+		label_foreground_node.label_settings.font_color = hover_color if selected else default_color
+	_set_selected_look(selected)
+	if is_instance_valid(hover_pointer):
+		if selected and show_hover_pointer:
+			_update_pointer_position()
+		hover_pointer.visible = selected and show_hover_pointer
+
+func _refresh_siblings() -> void:
+	var tree := get_tree()
+	if tree == null:
+		return
+	for other in tree.get_nodes_in_group(ROW_GROUP):
+		if other == self or not is_instance_valid(other):
+			continue
+		if other.has_method("_refresh_look"):
+			other.call("_refresh_look")
+
+func _on_mouse_entered() -> void:
+	_mouse_inside = true
+	# The pointer takes the keyboard focus with it. When it leaves the rows the
+	# highlight stays on the last row it touched, instead of jumping back to the
+	# entry that the scene focused at start.
+	if focus_mode != Control.FOCUS_NONE:
+		grab_focus()
+	_refresh_look()
+	_refresh_siblings()
+
+func _on_mouse_exited() -> void:
+	_mouse_inside = false
+	_refresh_look()
+	_refresh_siblings()
+
 func _on_focus_entered() -> void:
-	if button and is_instance_valid(button) and not button.has_focus():
-		button.grab_focus()
+	# The root control is the focus target, so the label highlights and Enter / Space
+	# activate the entry without a second focus stop inside the flat click button.
+	_keyboard_focus = true
+	_refresh_look()
+	_refresh_siblings()
+
+func _on_focus_exited() -> void:
+	_keyboard_focus = false
+	_refresh_look()
+	_refresh_siblings()
+
+func _gui_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_accept"):
+		accept_event()
+		_on_button_pressed()
 
 func set_text(new_text: String) -> void:
 	text = new_text
@@ -63,13 +177,13 @@ func set_text(new_text: String) -> void:
 			label_node.label_settings = label_node.label_settings.duplicate()
 			label_node.text = text
 			label_node.label_settings.font_size = font_size
-	
+
 	if is_instance_valid(label_foreground_node) and label_foreground_node.label_settings:
 		label_foreground_node.label_settings = label_foreground_node.label_settings.duplicate()
 		label_foreground_node.text = text
 		label_foreground_node.label_settings.font_size = font_size
-		label_foreground_node.label_settings.font_color = hover_color if _is_hovered_or_focused else default_color
-	
+		label_foreground_node.label_settings.font_color = hover_color if _is_selected() else default_color
+
 	_update_pointer_position()
 
 func _update_pointer_position() -> void:
@@ -85,22 +199,7 @@ func _update_pointer_position() -> void:
 	hover_pointer.position.x = text_start_x - ptr_w - offset_x
 	hover_pointer.position.y = (size.y - ptr_h) * 0.5
 
-func _on_button_enter():
-	_is_hovered_or_focused = true
-	if is_instance_valid(label_foreground_node) and label_foreground_node.label_settings:
-		label_foreground_node.label_settings.font_color = hover_color
-	if show_hover_pointer and is_instance_valid(hover_pointer):
-		_update_pointer_position()
-		hover_pointer.visible = true
-
-func _on_button_exited():
-	if button and button.has_focus():
-		return
-	_is_hovered_or_focused = false
-	if is_instance_valid(label_foreground_node) and label_foreground_node.label_settings:
-		label_foreground_node.label_settings.font_color = default_color
-	if is_instance_valid(hover_pointer):
-		hover_pointer.visible = false
-
-func _on_button_pressed():
+func _on_button_pressed() -> void:
+	if is_inside_tree():
+		grab_focus()
 	pressed.emit()

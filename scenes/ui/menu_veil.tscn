@@ -1,0 +1,21 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://shaders/menu_center_pool.gdshader" id="1_shader"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_pool"]
+shader = ExtResource("1_shader")
+shader_parameter/strength = 0.58
+shader_parameter/radius = 0.9
+shader_parameter/softness = 0.62
+shader_parameter/bottom_strength = 0.85
+
+[node name="MenuVeil" type="ColorRect"]
+material = SubResource("ShaderMaterial_pool")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(1, 1, 1, 1)

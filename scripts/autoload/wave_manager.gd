@@ -20,6 +20,28 @@ var stage_generation: int = 0
 const PHASE_DURATION := 32.0
 const MAX_LIVE_ENEMIES := 9
 
+# --- Mode divin ---
+# Vagues sans fin : aucun plafond de vague, la partie s'arrete seulement quand
+# un portail tombe. Le niveau passe de 1 a 2 puis 3 quand le portail ennemi a
+# perdu 33 % puis 66 % de ses PV. A partir de DIVINE_BOSS_ONLY_WAVE, seuls les
+# boss des trois niveaux apparaissent.
+const DIVINE_LEVEL_DAMAGE_THRESHOLDS: Array = [0.33, 0.66]
+## Tolerance des seuils : 1 - 1675/2500 vaut 0.32999... en flottant.
+const DIVINE_THRESHOLD_EPSILON := 0.0005
+const DIVINE_BOSS_ONLY_WAVE := 6
+const DIVINE_HEALTH_GROWTH := 1.07
+const DIVINE_DAMAGE_GROWTH := 1.06
+const DIVINE_SPAWN_INTERVAL_BASE := 3.0
+const DIVINE_SPAWN_INTERVAL_STEP := 0.06
+const DIVINE_MIN_SPAWN_INTERVAL := 1.6
+## Delai maximal, apres la derniere apparition, avant de lancer la vague
+## suivante. Sans lui, un ennemi reste sur une voie ignoree et la vague ne se
+## termine jamais : le spawn s'arrete et la partie devient triviale.
+const DIVINE_WAVE_GRACE := 20.0
+var divine_wave_grace_timer: float = 0.0
+
+var divine_boss_pool: Array[Resource] = []
+
 # --- Niveaux de difficulté (pour les statistiques des ennemis) ---
 # Echelle etalonnee avec test/simulate_balance.gd (100 runs par configuration) :
 # chaque cran durcit les ennemis ET resserre l'economie, pour que les trois
@@ -89,9 +111,22 @@ func _apply_enemy_roster(lvl: int) -> void:
 
 func _on_game_state_changed(_old_state: int, new_state: int) -> void:
 	if new_state == GameManager.GameState.PLAYING:
-		start_level(current_level)
+		if is_divine():
+			start_divine_mode()
+		else:
+			start_level(current_level)
+
+## Vrai quand la partie courante est le mode divin (vagues sans fin).
+func is_divine() -> bool:
+	var global_vars := get_node_or_null("/root/GlobalVariables")
+	if global_vars == null:
+		return false
+	return bool(global_vars.divine_mode)
 
 func start_level(lvl: int) -> void:
+	var global_vars := get_node_or_null("/root/GlobalVariables")
+	if global_vars:
+		global_vars.divine_mode = false
 	stage_generation += 1
 	is_wave_transitioning = false
 	if lvl == 1:
@@ -113,10 +148,58 @@ func start_level(lvl: int) -> void:
 	Events.level_changed.emit(current_level, lvl_name)
 	start_wave(1)
 
+## Demarre une partie en mode divin : niveau 1, vague 1, puis vagues sans fin.
+## Appelee par l'ecran de difficulte et par le redemarrage de partie.
+func start_divine_mode() -> void:
+	stage_generation += 1
+	is_wave_transitioning = false
+	for enemy in get_tree().get_nodes_in_group("wave_enemy_units"):
+		if is_instance_valid(enemy):
+			enemy.remove_from_group("wave_enemy_units")
+			enemy.queue_free()
+	live_enemy_count = 0
+	current_level = 1
+	_apply_enemy_roster(current_level)
+	_load_divine_boss_pool()
+	# Reset apres avoir fixe le niveau : l'or de depart depend du niveau.
+	if has_node("/root/EconomyManager"):
+		EconomyManager.reset_for_level()
+	current_wave = 1
+	phase_timer = 0.0
+	ai_phase = 0
+	_previous_pressure_difference = 0.0
+	Events.level_changed.emit(current_level, level_names.get(current_level, "LEVEL 1"))
+	start_wave(1)
+
+## Le pool contient le boss de chaque niveau, sans doublon de ressource.
+func _load_divine_boss_pool() -> void:
+	divine_boss_pool.clear()
+	var seen: Dictionary = {}
+	for lvl in [1, 2, 3]:
+		var roster := UnitRosters.load_units(UnitRosters.ENEMY_BY_LEVEL.get(lvl, []))
+		if roster.size() < 3 or roster[2] == null:
+			continue
+		var boss: Resource = roster[2]
+		var key: String = boss.resource_path
+		if seen.has(key):
+			continue
+		seen[key] = true
+		divine_boss_pool.append(boss)
+	if divine_boss_pool.is_empty() and enemy_boss_data:
+		divine_boss_pool.append(enemy_boss_data)
+
+func _divine_boss_for_spawn() -> Resource:
+	if divine_boss_pool.is_empty():
+		return enemy_boss_data
+	return divine_boss_pool[(wave_enemies_spawned + current_wave) % divine_boss_pool.size()]
+
 func start_wave(w: int) -> void:
 	stage_generation += 1
 	is_wave_transitioning = false
-	current_wave = clamp(w, 1, 3)
+	if is_divine():
+		current_wave = maxi(1, w)
+	else:
+		current_wave = clampi(w, 1, 3)
 	is_wave_active = true
 	wave_enemies_spawned = 0
 	wave_spawn_cursor = 0
@@ -124,16 +207,21 @@ func start_wave(w: int) -> void:
 	live_enemy_count = _count_live_wave_enemies()
 	wave_clear_pending = false
 	phase_timer = 0.0
-	ai_phase = current_wave - 1
+	ai_phase = mini(2, current_wave - 1)
 	_previous_pressure_difference = 0.0
+	divine_wave_grace_timer = 0.0
 	
 	max_enemies_for_wave = get_wave_enemy_count(current_level, current_wave)
 	wave_base_composition = get_wave_composition(current_level, current_wave)
 	wave_remaining_composition = wave_base_composition.duplicate()
 	
 	var lvl_name = level_names.get(current_level, "LEVEL " + str(current_level))
-	var wave_sub = wave_subtitles.get(current_wave, "ASSAULT")
-	var full_title = "LVL %d %s: WAVE %d/3: %s" % [current_level, lvl_name, current_wave, wave_sub]
+	var full_title: String
+	if is_divine():
+		full_title = "LVL %d %s: WAVE %d: %s" % [current_level, lvl_name, current_wave, _divine_wave_subtitle(current_wave)]
+	else:
+		var wave_sub = wave_subtitles.get(current_wave, "ASSAULT")
+		full_title = "LVL %d %s: WAVE %d/3: %s" % [current_level, lvl_name, current_wave, wave_sub]
 	
 	Events.wave_started.emit(current_wave, full_title)
 
@@ -164,9 +252,21 @@ func _process(delta: float) -> void:
 		live_enemy_count = _count_live_wave_enemies()
 		if live_enemy_count <= 0 and wave_enemies_spawned >= max_enemies_for_wave:
 			_advance_wave()
+			return
+		# Mode divin : les survivants ne bloquent plus la vague suivante.
+		if is_divine() and wave_enemies_spawned >= max_enemies_for_wave:
+			divine_wave_grace_timer += delta
+			if divine_wave_grace_timer >= DIVINE_WAVE_GRACE:
+				_advance_wave()
 		return
 	
 	if wave_enemies_spawned >= max_enemies_for_wave or live_enemy_count >= MAX_LIVE_ENEMIES:
+		# Mode divin : le plafond d'ennemis vivants ne gele plus la vague.
+		# Si le terrain reste plein 20 s, la vague suivante part quand meme.
+		if is_divine() and wave_enemies_spawned > 0:
+			divine_wave_grace_timer += delta
+			if divine_wave_grace_timer >= DIVINE_WAVE_GRACE:
+				_advance_wave()
 		return
 
 	spawn_timer += delta
@@ -174,6 +274,7 @@ func _process(delta: float) -> void:
 	if spawn_timer >= spawn_interval:
 		spawn_timer = 0.0
 		_spawn_next_enemy()
+		divine_wave_grace_timer = 0.0
 
 ## Surcharge d'etalonnage : vide en jeu. Elle permet a test/simulate_balance.gd
 ## de tester une echelle de difficulte candidate a travers exactement le meme
@@ -190,6 +291,8 @@ func get_difficulty_value(key: String) -> float:
 	return float(DIFFICULTY[difficulty_index][key])
 
 func get_wave_composition(level: int, wave: int) -> Array:
+	if is_divine():
+		return get_divine_wave_composition(wave)
 	var row: Array = LEVEL_WAVES[clampi(level, 1, 3)][clampi(wave, 1, 3) - 1]
 	var count_mult := get_difficulty_value("count")
 	var result: Array = []
@@ -208,7 +311,11 @@ func get_enemy_stat_multiplier(stat: String, level: int = -1) -> float:
 	var base_mult := get_difficulty_value(stat)
 	if stat in ["health", "damage"]:
 		var level_scaler: float = [1.0, 1.08, 1.220][lvl - 1]
-		return base_mult * level_scaler
+		var mult: float = base_mult * level_scaler
+		# Mode divin : chaque vague durcit les ennemis, sans plafond.
+		if is_divine():
+			mult *= get_divine_wave_multiplier(stat)
+		return mult
 	return base_mult
 
 func get_meteor_damage(is_boss: bool = false, level: int = -1, difficulty: int = -1) -> int:
@@ -232,6 +339,8 @@ func get_meteor_cooldown(level: int = -1, difficulty: int = -1) -> float:
 	return base_cooldown + diff_add
 
 func get_wave_spawn_interval(level: int, wave: int) -> float:
+	if is_divine():
+		return get_divine_wave_spawn_interval(wave)
 	return float(SPAWN_INTERVALS[clampi(level, 1, 3)][clampi(wave, 1, 3) - 1]) * get_difficulty_value("interval")
 
 func _get_spawn_interval() -> float:
@@ -261,6 +370,12 @@ func _spawn_next_enemy() -> void:
 
 func _choose_enemy_unit() -> Resource:
 	var composition := wave_remaining_composition
+	# Vague de boss (mode divin) : plus aucune unite standard, uniquement les
+	# boss des trois niveaux.
+	if is_divine() and composition.size() >= 3 and int(composition[0]) + int(composition[1]) <= 0 and int(composition[2]) > 0:
+		composition[2] -= 1
+		wave_spawn_cursor += 1
+		return _divine_boss_for_spawn()
 	if composition[2] > 0 and wave_enemies_spawned >= int(max_enemies_for_wave / 3.0) and enemy_boss_data:
 		composition[2] -= 1
 		return enemy_boss_data
@@ -311,6 +426,19 @@ func _advance_wave() -> void:
 	var cleared_level = current_level
 	var cleared_wave = current_wave
 	var transition_generation = stage_generation
+	# Mode divin : pas de fin apres 3 vagues. Seule la destruction d'un
+	# portail arrete la partie ; le niveau avance avec les degats du portail.
+	if is_divine():
+		EconomyManager.add_gold(GameManager.Team.PLAYER, get_wave_clear_reward(cleared_level, cleared_wave))
+		await get_tree().create_timer(1.0).timeout
+		if stage_generation != transition_generation:
+			return
+		if GameManager.current_state != GameManager.GameState.PLAYING:
+			is_wave_transitioning = false
+			return
+		is_wave_transitioning = false
+		start_wave(cleared_wave + 1)
+		return
 	var next_wave = current_wave + 1
 	var next_level = current_level + 1
 	if current_wave < 3:
@@ -334,3 +462,66 @@ func _advance_wave() -> void:
 		start_wave(next_wave)
 	else:
 		start_level(next_level)
+
+# --- Mode divin : vagues sans fin et paliers de niveau ---
+
+## Composition d'une vague divine. La taille monte doucement, puis les unites
+## standard disparaissent au profit des boss des trois niveaux.
+func get_divine_wave_composition(wave: int) -> Array:
+	var w := maxi(1, wave)
+	if w >= DIVINE_BOSS_ONLY_WAVE:
+		return [0, 0, mini(6, 3 + int((w - DIVINE_BOSS_ONLY_WAVE) / 2))]
+	var melee := 7 + w
+	var archer := 1 + int(w / 2)
+	var boss := 0
+	if w >= 4:
+		boss = 1 + int((w - 4) / 4)
+	return [melee, archer, boss]
+
+## Multiplicateur de statistique par vague, sans plafond.
+func get_divine_wave_multiplier(stat: String) -> float:
+	var w := maxi(1, current_wave)
+	match stat:
+		"health":
+			return pow(DIVINE_HEALTH_GROWTH, float(w - 1))
+		"damage":
+			return pow(DIVINE_DAMAGE_GROWTH, float(w - 1))
+	return 1.0
+
+## Les apparitions s'accelerent avec les vagues, sans descendre sous la borne
+## de securite du mode normal.
+func get_divine_wave_spawn_interval(wave: int) -> float:
+	var w := maxi(1, wave)
+	var base := clampf(DIVINE_SPAWN_INTERVAL_BASE - DIVINE_SPAWN_INTERVAL_STEP * float(w - 1), DIVINE_MIN_SPAWN_INTERVAL, DIVINE_SPAWN_INTERVAL_BASE)
+	return base * get_difficulty_value("interval")
+
+func _divine_wave_subtitle(wave: int) -> String:
+	var w := maxi(1, wave)
+	if w >= DIVINE_BOSS_ONLY_WAVE:
+		return "TITANS"
+	if w < 3:
+		return String(wave_subtitles.get(w, "ASSAULT"))
+	if w < 7:
+		return "ASCENDED HOST"
+	return "ROYAL ARMY"
+
+## Appele a chaque coup encaisse par un portail (voir battle_field.gd).
+## En mode divin, les degats sur le portail ennemi font avancer le niveau :
+## 33 % de PV perdus donnent le niveau 2, 66 % donnent le niveau 3.
+func on_base_damaged(team: int, current_hp: int, max_hp: int) -> void:
+	if not is_divine() or team != GameManager.Team.ENEMY or max_hp <= 0:
+		return
+	var damage_fraction := 1.0 - float(current_hp) / float(max_hp)
+	var target_level := 1
+	if damage_fraction >= float(DIVINE_LEVEL_DAMAGE_THRESHOLDS[1]) - DIVINE_THRESHOLD_EPSILON:
+		target_level = 3
+	elif damage_fraction >= float(DIVINE_LEVEL_DAMAGE_THRESHOLDS[0]) - DIVINE_THRESHOLD_EPSILON:
+		target_level = 2
+	# Un palier a la fois : le joueur voit chaque monde s'ouvrir.
+	while current_level < target_level:
+		_advance_divine_level(current_level + 1)
+
+func _advance_divine_level(new_level: int) -> void:
+	current_level = clampi(new_level, 1, 3)
+	_apply_enemy_roster(current_level)
+	Events.level_changed.emit(current_level, level_names.get(current_level, "LEVEL %d" % current_level))

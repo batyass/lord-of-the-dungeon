@@ -112,14 +112,14 @@ func _ready() -> void:
 	var pause_menu = battle_inst.get_node_or_null("PauseMenu")
 	assert(pause_menu != null, "Battle field must include PauseMenu")
 	assert(pause_menu.process_mode == Node.PROCESS_MODE_ALWAYS, "PauseMenu must process while paused")
-	var pause_buttons: Array[Button] = [
+	var pause_buttons = [
 		pause_menu.find_child("ResumeButton", true, false),
 		pause_menu.find_child("RestartButton", true, false),
 		pause_menu.find_child("MainMenuButton", true, false)
 	]
-	assert(pause_buttons[0].text == "RESUME", "Pause menu must include Resume")
-	assert(pause_buttons[1].text == "RESTART", "Pause menu must include Restart")
-	assert(pause_buttons[2].text == "QUIT TO MAIN MENU", "Pause menu must include Main Menu")
+	assert(pause_buttons[0].text == "Resume", "Pause menu must include Resume")
+	assert(pause_buttons[1].text == "Restart battle", "Pause menu must include Restart")
+	assert(pause_buttons[2].text == "Quit to main menu", "Pause menu must include Main Menu")
 	pause_menu.open()
 	assert(get_tree().paused, "Opening pause menu must pause the tree")
 	var esc_event = InputEventKey.new()

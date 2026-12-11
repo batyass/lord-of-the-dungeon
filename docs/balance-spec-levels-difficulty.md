@@ -95,3 +95,23 @@ Centraliser les données en constantes `LEVEL_WAVES`, `DIFFICULTY`, `SPAWN_INTER
 La composition donne des nombres absolus. Le scaling de difficulté les multiplie une seule fois. Appliquer PV/dégâts/vitesse à l’instance après initialisation de ses données de base, avant son premier tick de combat. Préciser avec les composants concernés comment l’instance reçoit ces valeurs; ne pas supposer que `WaveManager` peut modifier directement un Resource chargé en commun.
 
 Garder le suivi des vagues et la machine à états de combat existants. Une simulation doit pouvoir appeler les mêmes fonctions de calcul sans créer de scène graphique; séparer les données/calculs purs des appels `Events`/instanciation.
+
+## 9. Mode divin
+
+Variante sans fin, choisie depuis l’écran de difficulté (quatrième option). Elle ne se combine pas avec Normal / Hard / Impossible : le bouton lance directement la bataille au niveau 1, avec la table `DIFFICULTY` de Impossible comme base.
+
+Règles livrées :
+- Aucune limite de vague. Une vague nettoyée lance la suivante après 1 s. La partie se termine quand un portail tombe : victoire si le portail ennemi tombe, défaite si le portail joueur tombe.
+- Anti-blocage : une vague lance la suivante au plus tard `DIVINE_WAVE_GRACE = 20 s` après sa dernière apparition, même si des ennemis vivent encore. Les survivants restent sur le terrain mais ne gelent plus le spawn. Sans ce garde-fou, un ennemi resté sur une voie ignorée bloquait la vague, le spawn s'arrêtait et la partie devenait triviale.
+- Anti-embouteillage : dans `unit_base.gd`, une unité qui attend un allié depuis 1,2 s avance quand même pendant 0,8 s (`BLOCKED_GIVE_UP` / `BLOCKED_IGNORE_TIME`). Une colonne ne peut donc plus se figer derrière un allié en combat. Ce comportement est réservé au mode divin (`_anti_jam_enabled()` lit `GlobalVariables.divine_mode`) : en campagne, une unité attend son allié sans jamais le traverser.
+- Le niveau avance avec les dégâts du portail ennemi : 33 % de PV perdus donnent le niveau 2, 66 % donnent le niveau 3. Chaque palier change les rosters, le décor, la musique et le revenu passif. Les paliers ne reculent jamais, y compris si le portail est soigné.
+- Compositions : `[mêlée, distance, boss] = [7 + w, 1 + w/2, 0]`, avec `1 + (w-4)/4` boss à partir de la vague 4. À partir de `DIVINE_BOSS_ONLY_WAVE = 6`, la composition devient `[0, 0, min(6, 3 + (w-6)/2)]` : seuls les boss des trois niveaux apparaissent, en alternance. Le plafond de 9 ennemis vivants reste actif.
+- PV et dégâts ennemis : multiplicateur Impossible × `1.07^(w-1)` (PV) et `1.06^(w-1)` (dégâts).
+- Identité : le bouton s'appelle « Divine — Impossible ∞ » et le HUD affiche « IMPOSSIBLE • Endless • No final wave ». Le mode doit rester plus dur qu'une campagne Impossible : la mesure de référence est 13 % de victoires sur 200 runs, en bas de la bande 20 % ± 7,5.
+- Intervalle d’apparition : `max(1.6, 3.0 - 0.06×(w-1)) × interval_mult`, puis borné à [1.6, 5.2] s par `_get_spawn_interval`.
+- Les ennemis concentrent 80 % de leurs apparitions sur la voie joueur la plus avancée (`battle_field._get_strategic_lane_for_enemy`), au lieu de 65 % dans les modes classiques.
+- Les dégâts de portail passent par `Events.base_damaged` → `WaveManager.on_base_damaged`, donc le HUD, la base et le directeur de vagues lisent la même valeur.
+
+Équilibrage : cible 20 % ± 7,5 points de victoires pour le joueur de référence. Mesure : `test/simulate_divine.gd` (200 runs, graines fixes), rapport `test/divine_report.md`. Les constantes `DIVINE_*` de `WaveManager` sont la seule source de vérité; régénérer le rapport après toute modification.
+
+Limites du modèle : pas de projectiles, pas de pathfinding, pas de collisions; seules les unités de tête comptent (huit au combat, deux au portail), et la ligne de front progresse vers l'ennemi le plus proche pour reproduire la poussée réelle. Le taux mesuré sert à comparer des réglages, pas à garantir le ressenti exact en jeu.

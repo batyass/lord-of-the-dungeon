@@ -1,15 +1,19 @@
-[gd_scene load_steps=11 format=3 uid="uid://c6u7x8y9z0a1b"]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://scenes/level_selection.gd" id="1_script"]
-[ext_resource type="PackedScene" uid="uid://dwx7knn8q5clv" path="res://scenes/menu_parallax_background.tscn" id="2_bg"]
-[ext_resource type="StyleBox" path="res://UI/dungeon_panel.tres" id="3_panel"]
-[ext_resource type="LabelSettings" uid="uid://chnsy2dt5a4rw" path="res://UI/title_text.tres" id="4_title"]
-[ext_resource type="LabelSettings" uid="uid://bq7rf2ulwh2gg" path="res://UI/regular_text.tres" id="5_sub"]
-[ext_resource type="StyleBox" path="res://UI/dungeon_card.tres" id="6_card"]
-[ext_resource type="Texture2D" uid="uid://fx16omucljql" path="res://assets/backgrounds/level_1_hell_screen.png" id="7_hell"]
-[ext_resource type="Texture2D" uid="uid://e25plq57gxar" path="res://assets/backgrounds/level_2_earth_screen.png" id="8_earth"]
-[ext_resource type="Texture2D" uid="uid://dl5hdeorqrf3l" path="res://assets/backgrounds/level_3_sky_screen.png" id="9_sky"]
-[ext_resource type="PackedScene" uid="uid://0fkoqk68ht8c" path="res://scenes/ui/menu_button.tscn" id="10_btn"]
+[ext_resource type="PackedScene" path="res://scenes/ui/menu_backdrop.tscn" id="2_backdrop"]
+[ext_resource type="LabelSettings" path="res://UI/menu_screen_title.tres" id="3_title"]
+[ext_resource type="LabelSettings" path="res://UI/menu_kicker.tres" id="4_kicker"]
+[ext_resource type="LabelSettings" path="res://UI/menu_subtitle.tres" id="5_subtitle"]
+[ext_resource type="LabelSettings" path="res://UI/menu_muted.tres" id="6_muted"]
+[ext_resource type="LabelSettings" path="res://UI/menu_card_title.tres" id="7_name"]
+[ext_resource type="PackedScene" path="res://scenes/ui/menu_button.tscn" id="8_button"]
+[ext_resource type="LabelSettings" path="res://UI/menu_body.tres" id="9_body"]
+[ext_resource type="PackedScene" path="res://scenes/ui/menu_veil.tscn" id="10_veil"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/level_1_hell_screen.png" id="11_hell"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/level_2_earth_screen.png" id="12_earth"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/level_3_sky_screen.png" id="13_sky"]
+[ext_resource type="PackedScene" path="res://scenes/ui/menu_frame.tscn" id="14_frame"]
 
 [node name="LevelSelection" type="Control"]
 layout_mode = 3
@@ -20,210 +24,260 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_script")
 
-[node name="ParallaxBackground" parent="." instance=ExtResource("2_bg")]
+[node name="MenuBackdrop" parent="." instance=ExtResource("2_backdrop")]
+layout_mode = 1
 
-[node name="CenterContainer" type="CenterContainer" parent="."]
+[node name="MenuVeil" parent="." instance=ExtResource("10_veil")]
+layout_mode = 1
+
+[node name="MenuFrame" parent="." instance=ExtResource("14_frame")]
+layout_mode = 1
+
+[node name="Content" type="MarginContainer" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_constants/margin_left = 96
+theme_override_constants/margin_top = 58
+theme_override_constants/margin_right = 96
+theme_override_constants/margin_bottom = 44
 
-[node name="Panel" type="PanelContainer" parent="CenterContainer"]
-custom_minimum_size = Vector2(980, 580)
+[node name="VBox" type="VBoxContainer" parent="Content"]
 layout_mode = 2
-theme_override_styles/panel = ExtResource("3_panel")
+theme_override_constants/separation = 0
 
-[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer/Panel"]
-layout_mode = 2
-theme_override_constants/separation = 16
-alignment = 1
-
-[node name="TitleBox" type="VBoxContainer" parent="CenterContainer/Panel/VBoxContainer"]
-layout_mode = 2
-theme_override_constants/separation = 4
-
-[node name="TitleLabel" type="Label" parent="CenterContainer/Panel/VBoxContainer/TitleBox"]
-layout_mode = 2
-text = "Level Selection"
-label_settings = ExtResource("4_title")
-horizontal_alignment = 1
-
-[node name="SubtitleLabel" type="Label" parent="CenterContainer/Panel/VBoxContainer/TitleBox"]
-layout_mode = 2
-text = "SELECT YOUR BATTLEFIELD"
-label_settings = ExtResource("5_sub")
-horizontal_alignment = 1
-
-[node name="HSeparator" type="HSeparator" parent="CenterContainer/Panel/VBoxContainer"]
-layout_mode = 2
-
-[node name="LevelCards" type="HBoxContainer" parent="CenterContainer/Panel/VBoxContainer"]
-layout_mode = 2
-theme_override_constants/separation = 20
-alignment = 1
-
-[node name="CardLevel1" type="PanelContainer" parent="CenterContainer/Panel/VBoxContainer/LevelCards"]
-custom_minimum_size = Vector2(280, 320)
-layout_mode = 2
-theme_override_styles/panel = ExtResource("6_card")
-
-[node name="VBox" type="VBoxContainer" parent="CenterContainer/Panel/VBoxContainer/LevelCards/CardLevel1"]
+[node name="Header" type="VBoxContainer" parent="Content/VBox"]
 layout_mode = 2
 theme_override_constants/separation = 8
+mouse_filter = 2
 
-[node name="TextureRect" type="TextureRect" parent="CenterContainer/Panel/VBoxContainer/LevelCards/CardLevel1/VBox"]
-custom_minimum_size = Vector2(0, 140)
+[node name="Kicker" type="Label" parent="Content/VBox/Header"]
 layout_mode = 2
-texture = ExtResource("7_hell")
+text = "STEP II   ·   THE BATTLEFIELD"
+label_settings = ExtResource("4_kicker")
+
+[node name="TitleLabel" type="Label" parent="Content/VBox/Header"]
+layout_mode = 2
+text = "Choose your Battlefield"
+label_settings = ExtResource("3_title")
+
+[node name="Subtitle" type="Label" parent="Content/VBox/Header"]
+layout_mode = 2
+text = "One throne. Three realms. Choose where the war begins."
+label_settings = ExtResource("5_subtitle")
+
+[node name="HeaderRule" type="ColorRect" parent="Content/VBox/Header"]
+custom_minimum_size = Vector2(176, 1)
+layout_mode = 2
+size_flags_horizontal = 0
+mouse_filter = 2
+color = Color(0.847, 0.659, 0.357, 0.55)
+
+[node name="HeaderGap" type="Control" parent="Content/VBox"]
+custom_minimum_size = Vector2(0, 26)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Choices" type="VBoxContainer" parent="Content/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 0
+
+[node name="ChoiceLevel1" type="HBoxContainer" parent="Content/VBox/Choices"]
+layout_mode = 2
+theme_override_constants/separation = 26
+
+[node name="Preview" type="TextureRect" parent="Content/VBox/Choices/ChoiceLevel1"]
+custom_minimum_size = Vector2(224, 126)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("11_hell")
 expand_mode = 1
 stretch_mode = 6
 
-[node name="LevelBadge" type="Label" parent="CenterContainer/Panel/VBoxContainer/LevelCards/CardLevel1/VBox"]
+[node name="Info" type="VBoxContainer" parent="Content/VBox/Choices/ChoiceLevel1"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.78, 0.25, 1)
-theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.08, 1)
-theme_override_constants/outline_size = 3
-theme_override_font_sizes/font_size = 14
-text = "LEVEL 1"
-horizontal_alignment = 1
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 3
 
-[node name="LevelName" type="Label" parent="CenterContainer/Panel/VBoxContainer/LevelCards/CardLevel1/VBox"]
+[node name="Numeral" type="Label" parent="Content/VBox/Choices/ChoiceLevel1/Info"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.96, 0.96, 0.98, 1)
-theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.08, 1)
-theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 18
+text = "I"
+label_settings = ExtResource("4_kicker")
+
+[node name="LevelName" type="Label" parent="Content/VBox/Choices/ChoiceLevel1/Info"]
+layout_mode = 2
 text = "The Underworld"
-horizontal_alignment = 1
+label_settings = ExtResource("7_name")
 
-[node name="Subtitle" type="Label" parent="CenterContainer/Panel/VBoxContainer/LevelCards/CardLevel1/VBox"]
+[node name="Subtitle" type="Label" parent="Content/VBox/Choices/ChoiceLevel1/Info"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.72, 0.75, 0.82, 0.8)
-theme_override_font_sizes/font_size = 12
-text = "Infernal Army"
-horizontal_alignment = 1
+text = "INFERNAL ARMY"
+label_settings = ExtResource("4_kicker")
 
-[node name="Spacer" type="Control" parent="CenterContainer/Panel/VBoxContainer/LevelCards/CardLevel1/VBox"]
+[node name="Desc" type="Label" parent="Content/VBox/Choices/ChoiceLevel1/Info"]
+custom_minimum_size = Vector2(520, 0)
 layout_mode = 2
-size_flags_vertical = 3
+size_flags_horizontal = 3
+text = "Lava, black iron, and the legions of the damned."
+label_settings = ExtResource("9_body")
+autowrap_mode = 3
 
-[node name="BtnLevel1" parent="CenterContainer/Panel/VBoxContainer/LevelCards/CardLevel1/VBox" instance=ExtResource("10_btn")]
+[node name="BtnLevel1" parent="Content/VBox/Choices/ChoiceLevel1/Info" instance=ExtResource("8_button")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 30)
 layout_mode = 2
+size_flags_horizontal = 0
 text = "SELECT"
-font_size = 20
+font_size = 14
+left_aligned = true
+indent = 28.0
 
-[node name="CardLevel2" type="PanelContainer" parent="CenterContainer/Panel/VBoxContainer/LevelCards"]
-custom_minimum_size = Vector2(280, 320)
+[node name="RowGap1" type="Control" parent="Content/VBox/Choices"]
+custom_minimum_size = Vector2(0, 16)
 layout_mode = 2
-theme_override_styles/panel = ExtResource("6_card")
+mouse_filter = 2
 
-[node name="VBox" type="VBoxContainer" parent="CenterContainer/Panel/VBoxContainer/LevelCards/CardLevel2"]
+[node name="Hairline1" type="ColorRect" parent="Content/VBox/Choices"]
+custom_minimum_size = Vector2(0, 1)
 layout_mode = 2
-theme_override_constants/separation = 8
+mouse_filter = 2
+color = Color(0.847, 0.659, 0.357, 0.18)
 
-[node name="TextureRect" type="TextureRect" parent="CenterContainer/Panel/VBoxContainer/LevelCards/CardLevel2/VBox"]
-custom_minimum_size = Vector2(0, 140)
+[node name="ChoiceLevel2" type="HBoxContainer" parent="Content/VBox/Choices"]
 layout_mode = 2
-texture = ExtResource("8_earth")
+theme_override_constants/separation = 26
+
+[node name="Preview" type="TextureRect" parent="Content/VBox/Choices/ChoiceLevel2"]
+custom_minimum_size = Vector2(224, 126)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("12_earth")
 expand_mode = 1
 stretch_mode = 6
 
-[node name="LevelBadge" type="Label" parent="CenterContainer/Panel/VBoxContainer/LevelCards/CardLevel2/VBox"]
+[node name="Info" type="VBoxContainer" parent="Content/VBox/Choices/ChoiceLevel2"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.78, 0.25, 1)
-theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.08, 1)
-theme_override_constants/outline_size = 3
-theme_override_font_sizes/font_size = 14
-text = "LEVEL 2"
-horizontal_alignment = 1
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 3
 
-[node name="LevelName" type="Label" parent="CenterContainer/Panel/VBoxContainer/LevelCards/CardLevel2/VBox"]
+[node name="Numeral" type="Label" parent="Content/VBox/Choices/ChoiceLevel2/Info"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.96, 0.96, 0.98, 1)
-theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.08, 1)
-theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 18
+text = "II"
+label_settings = ExtResource("4_kicker")
+
+[node name="LevelName" type="Label" parent="Content/VBox/Choices/ChoiceLevel2/Info"]
+layout_mode = 2
 text = "The Surface"
-horizontal_alignment = 1
+label_settings = ExtResource("7_name")
 
-[node name="Subtitle" type="Label" parent="CenterContainer/Panel/VBoxContainer/LevelCards/CardLevel2/VBox"]
+[node name="Subtitle" type="Label" parent="Content/VBox/Choices/ChoiceLevel2/Info"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.72, 0.75, 0.82, 0.8)
-theme_override_font_sizes/font_size = 12
-text = "BATTLEFIELD"
-horizontal_alignment = 1
+text = "BATTLEGROUND OF MEN"
+label_settings = ExtResource("4_kicker")
 
-[node name="Spacer" type="Control" parent="CenterContainer/Panel/VBoxContainer/LevelCards/CardLevel2/VBox"]
+[node name="Desc" type="Label" parent="Content/VBox/Choices/ChoiceLevel2/Info"]
+custom_minimum_size = Vector2(520, 0)
 layout_mode = 2
-size_flags_vertical = 3
+size_flags_horizontal = 3
+text = "Green fields, old stone, and a kingdom that will not kneel."
+label_settings = ExtResource("9_body")
+autowrap_mode = 3
 
-[node name="BtnLevel2" parent="CenterContainer/Panel/VBoxContainer/LevelCards/CardLevel2/VBox" instance=ExtResource("10_btn")]
+[node name="BtnLevel2" parent="Content/VBox/Choices/ChoiceLevel2/Info" instance=ExtResource("8_button")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 30)
 layout_mode = 2
+size_flags_horizontal = 0
 text = "SELECT"
-font_size = 20
+font_size = 14
+left_aligned = true
+indent = 28.0
 
-[node name="CardLevel3" type="PanelContainer" parent="CenterContainer/Panel/VBoxContainer/LevelCards"]
-custom_minimum_size = Vector2(280, 320)
+[node name="RowGap2" type="Control" parent="Content/VBox/Choices"]
+custom_minimum_size = Vector2(0, 16)
 layout_mode = 2
-theme_override_styles/panel = ExtResource("6_card")
+mouse_filter = 2
 
-[node name="VBox" type="VBoxContainer" parent="CenterContainer/Panel/VBoxContainer/LevelCards/CardLevel3"]
+[node name="Hairline2" type="ColorRect" parent="Content/VBox/Choices"]
+custom_minimum_size = Vector2(0, 1)
 layout_mode = 2
-theme_override_constants/separation = 8
+mouse_filter = 2
+color = Color(0.847, 0.659, 0.357, 0.18)
 
-[node name="TextureRect" type="TextureRect" parent="CenterContainer/Panel/VBoxContainer/LevelCards/CardLevel3/VBox"]
-custom_minimum_size = Vector2(0, 140)
+[node name="ChoiceLevel3" type="HBoxContainer" parent="Content/VBox/Choices"]
 layout_mode = 2
-texture = ExtResource("9_sky")
+theme_override_constants/separation = 26
+
+[node name="Preview" type="TextureRect" parent="Content/VBox/Choices/ChoiceLevel3"]
+custom_minimum_size = Vector2(224, 126)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("13_sky")
 expand_mode = 1
 stretch_mode = 6
 
-[node name="LevelBadge" type="Label" parent="CenterContainer/Panel/VBoxContainer/LevelCards/CardLevel3/VBox"]
+[node name="Info" type="VBoxContainer" parent="Content/VBox/Choices/ChoiceLevel3"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.78, 0.25, 1)
-theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.08, 1)
-theme_override_constants/outline_size = 3
-theme_override_font_sizes/font_size = 14
-text = "LEVEL 3"
-horizontal_alignment = 1
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 3
 
-[node name="LevelName" type="Label" parent="CenterContainer/Panel/VBoxContainer/LevelCards/CardLevel3/VBox"]
+[node name="Numeral" type="Label" parent="Content/VBox/Choices/ChoiceLevel3/Info"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.96, 0.96, 0.98, 1)
-theme_override_colors/font_outline_color = Color(0.04, 0.05, 0.08, 1)
-theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 18
+text = "III"
+label_settings = ExtResource("4_kicker")
+
+[node name="LevelName" type="Label" parent="Content/VBox/Choices/ChoiceLevel3/Info"]
+layout_mode = 2
 text = "The Celestial Realm"
-horizontal_alignment = 1
+label_settings = ExtResource("7_name")
 
-[node name="Subtitle" type="Label" parent="CenterContainer/Panel/VBoxContainer/LevelCards/CardLevel3/VBox"]
+[node name="Subtitle" type="Label" parent="Content/VBox/Choices/ChoiceLevel3/Info"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.72, 0.75, 0.82, 0.8)
-theme_override_font_sizes/font_size = 12
-text = "Citadel of the Skies"
-horizontal_alignment = 1
+text = "CITADEL OF THE SKIES"
+label_settings = ExtResource("4_kicker")
 
-[node name="Spacer" type="Control" parent="CenterContainer/Panel/VBoxContainer/LevelCards/CardLevel3/VBox"]
+[node name="Desc" type="Label" parent="Content/VBox/Choices/ChoiceLevel3/Info"]
+custom_minimum_size = Vector2(520, 0)
 layout_mode = 2
-size_flags_vertical = 3
+size_flags_horizontal = 3
+text = "Floating citadels, burning halos, and the wrath of gods."
+label_settings = ExtResource("9_body")
+autowrap_mode = 3
 
-[node name="BtnLevel3" parent="CenterContainer/Panel/VBoxContainer/LevelCards/CardLevel3/VBox" instance=ExtResource("10_btn")]
+[node name="BtnLevel3" parent="Content/VBox/Choices/ChoiceLevel3/Info" instance=ExtResource("8_button")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 30)
 layout_mode = 2
+size_flags_horizontal = 0
 text = "SELECT"
-font_size = 20
+font_size = 14
+left_aligned = true
+indent = 28.0
 
-[node name="ButtonBox" type="VBoxContainer" parent="CenterContainer/Panel/VBoxContainer"]
+[node name="Footer" type="HBoxContainer" parent="Content/VBox"]
 layout_mode = 2
-alignment = 1
 
-[node name="BtnBack" parent="CenterContainer/Panel/VBoxContainer/ButtonBox" instance=ExtResource("10_btn")]
+[node name="BtnBack" parent="Content/VBox/Footer" instance=ExtResource("8_button")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 42)
 layout_mode = 2
+size_flags_horizontal = 0
 text = "Back"
-font_size = 22
+font_size = 17
+left_aligned = true
+indent = 30.0
 
-[connection signal="pressed" from="CenterContainer/Panel/VBoxContainer/LevelCards/CardLevel1/VBox/BtnLevel1" to="." method="_on_level_1_pressed"]
-[connection signal="pressed" from="CenterContainer/Panel/VBoxContainer/LevelCards/CardLevel2/VBox/BtnLevel2" to="." method="_on_level_2_pressed"]
-[connection signal="pressed" from="CenterContainer/Panel/VBoxContainer/LevelCards/CardLevel3/VBox/BtnLevel3" to="." method="_on_level_3_pressed"]
-[connection signal="pressed" from="CenterContainer/Panel/VBoxContainer/ButtonBox/BtnBack" to="." method="_on_back_pressed"]
+[connection signal="pressed" from="Content/VBox/Choices/ChoiceLevel1/Info/BtnLevel1" to="." method="_on_level_1_pressed"]
+[connection signal="pressed" from="Content/VBox/Choices/ChoiceLevel2/Info/BtnLevel2" to="." method="_on_level_2_pressed"]
+[connection signal="pressed" from="Content/VBox/Choices/ChoiceLevel3/Info/BtnLevel3" to="." method="_on_level_3_pressed"]
+[connection signal="pressed" from="Content/VBox/Footer/BtnBack" to="." method="_on_back_pressed"]

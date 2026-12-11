@@ -1,0 +1,11 @@
+[gd_resource type="LabelSettings" load_steps=2 format=3]
+
+[ext_resource type="FontFile" path="res://fonts/Inter/Inter-Variable.ttf" id="1_font"]
+
+[resource]
+font = ExtResource("1_font")
+font_size = 13
+font_color = Color(0.706, 0.667, 0.576, 1)
+shadow_size = 3
+shadow_color = Color(0, 0, 0, 0.5)
+shadow_offset = Vector2(0, 1)

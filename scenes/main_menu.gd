@@ -5,9 +5,9 @@ extends Control
 # reloads itself instead. Either way the engine never sits on a dead canvas.
 const QUIT_JS := "(function(){try{var parent=window.parent;if(parent&&parent!==window){parent.postMessage({type:'ltd:quit'},'*');setTimeout(function(){try{window.location.reload()}catch(error){}},2000);return}}catch(error){}try{window.location.reload()}catch(error){}})()"
 
-@onready var btn_play: Control = $CenterContainer/Panel/VBoxContainer/ButtonBox/BtnPlay
-@onready var btn_options: Control = $CenterContainer/Panel/VBoxContainer/ButtonBox/BtnOptions
-@onready var btn_quit: Control = $CenterContainer/Panel/VBoxContainer/ButtonBox/BtnQuit
+@onready var btn_play: Control = %BtnPlay
+@onready var btn_options: Control = %BtnOptions
+@onready var btn_quit: Control = %BtnQuit
 
 func _ready() -> void:
 	if btn_play and is_instance_valid(btn_play):
