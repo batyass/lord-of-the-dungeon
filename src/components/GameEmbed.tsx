@@ -145,14 +145,16 @@ export function GameEmbed() {
             )}
           </>
         ) : (
-          <div className="paper-grain relative grid h-full place-items-center px-6 text-center">
+          <div className="paper-grain relative grid h-full place-items-center px-4 text-center sm:px-6">
+            {/* A phone shows the frame 16:9 and only ~200 px tall, so the tag and
+                the body text step aside: the load button must stay on screen. */}
             <div className="flex flex-col items-center">
-              <Tag tone="butter" className="mb-4">
-                Godot web build
-              </Tag>
-              <p className="font-display text-[2rem] leading-none font-black sm:text-[2.75rem]">Lord of the Dungeon</p>
-              <p className="mt-3 max-w-md text-[0.9375rem] text-graphite">{play.loadBody}</p>
-              <Button size="lg" className="mt-6" onClick={start} icon={<Play className="size-4" strokeWidth={3} />}>
+              <div className="mb-4 hidden sm:block">
+                <Tag tone="butter">Godot web build</Tag>
+              </div>
+              <p className="font-display text-[1.25rem] leading-none font-black sm:text-[2rem] md:text-[2.75rem]">Lord of the Dungeon</p>
+              <p className="mt-3 hidden max-w-md text-[0.9375rem] text-graphite sm:block">{play.loadBody}</p>
+              <Button size="lg" className="mt-4 sm:mt-6" onClick={start} icon={<Play className="size-4" strokeWidth={3} />}>
                 {play.load}
               </Button>
             </div>
