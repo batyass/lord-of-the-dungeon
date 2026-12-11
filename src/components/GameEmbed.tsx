@@ -58,6 +58,9 @@ export function GameEmbed() {
   const start = () => {
     setStatus('loading')
     setError('')
+    // The click is a user gesture, so the frame may take the whole screen at
+    // once: the intro film plays fullscreen instead of asking for it later.
+    fullscreen()
     const video = videoRef.current
     if (!video) {
       setPhase('game')
@@ -86,8 +89,14 @@ export function GameEmbed() {
   const fullscreen = () => {
     const stage = stageRef.current
     if (!stage) return
-    if (document.fullscreenElement) void document.exitFullscreen()
-    else void stage.requestFullscreen?.()
+    if (document.fullscreenElement) {
+      void document.exitFullscreen()
+      return
+    }
+    // iOS refuses fullscreen on anything but a video, so the request can fail;
+    // the page then keeps the frame in place instead of showing an error.
+    const request = stage.requestFullscreen?.()
+    if (request) void request.catch(() => {})
   }
 
   const running = phase !== 'idle'
@@ -181,7 +190,7 @@ export function GameEmbed() {
         <Button variant="paper" size="sm" disabled={!running} onClick={restart} icon={<RotateCcw className="size-4" strokeWidth={2.75} />}>
           {play.reload}
         </Button>
-        <Button variant="paper" size="sm" disabled={status !== 'ready'} onClick={fullscreen} icon={<Expand className="size-4" strokeWidth={2.75} />}>
+        <Button variant="paper" size="sm" disabled={!running} onClick={fullscreen} icon={<Expand className="size-4" strokeWidth={2.75} />}>
           {play.fullscreen}
         </Button>
         <ButtonAnchor href={GAME_URL} target="_blank" rel="noreferrer" size="sm" variant="ghost" icon={<ExternalLink className="size-4" strokeWidth={2.75} />}>
