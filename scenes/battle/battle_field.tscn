@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/game_over_modal.tscn" id="5_modal"]
 [ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="6_pause"]
 [ext_resource type="Shader" path="res://shaders/animated_battle_background.gdshader" id="7_bg_shader"]
+[ext_resource type="Script" path="res://effects/lane_aura.gd" id="8_lane_aura"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_bg"]
 resource_local_to_scene = true
@@ -23,6 +24,9 @@ z_index = -1
 position = Vector2(640, 360)
 texture = ExtResource("2_bg")
 material = SubResource("ShaderMaterial_bg")
+
+[node name="LaneAura" type="Node2D" parent="."]
+script = ExtResource("8_lane_aura")
 
 [node name="Camera2D" type="Camera2D" parent="."]
 position = Vector2(640, 360)

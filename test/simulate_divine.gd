@@ -36,7 +36,7 @@ const MAX_WAVES := 60
 const MAX_RUN_SECONDS := 2400.0
 const DIFFICULTY_INDEX := 2
 const MIN_SPAWN_INTERVAL := 1.6
-const TARGET_WIN_RATE := 20.0
+const TARGET_WIN_RATE := 30.0
 const TARGET_HALF_WIDTH := 7.5
 
 ## Modele de joueur : repli identique a test/simulate_balance.gd. Le fichier de
@@ -198,6 +198,7 @@ func _simulate_run(seed_value: int) -> Dictionary:
 	var level := 1
 	var wave := 1
 	var gold := float(_economy.get_starting_gold(1))
+	var income_bonus := 0
 	var base_hp := PLAYER_BASE_HP
 	var enemy_base_hp := ENEMY_BASE_HP
 	var army: Array = []
@@ -257,6 +258,7 @@ func _simulate_run(seed_value: int) -> Dictionary:
 			"meteor_reaction_target": meteor_reaction_target,
 			"lane_front": lane_front,
 			"pending": pending,
+			"income_bonus": income_bonus,
 		})
 		gold = wave_result.gold
 		base_hp = wave_result.base_hp
@@ -274,6 +276,7 @@ func _simulate_run(seed_value: int) -> Dictionary:
 		meteor_reaction_target = wave_result.meteor_reaction_target
 		lane_front = wave_result.lane_front
 		pending = wave_result.pending
+		income_bonus = int(wave_result.income_bonus)
 		meteors += int(wave_result.meteor_casts)
 		softlocks += int(wave_result.softlocks)
 
@@ -339,10 +342,17 @@ func _simulate_wave(level: int, wave: int, composition: Array, boss_only: bool, 
 	var lane_front: Array = (state.lane_front as Array).duplicate()
 	var pending: Array = (state.pending as Array).duplicate()
 	var last_spawn_time := 0.0
+	var income_bonus: int = int(state.get("income_bonus", 0))
+
+	# Meme regle que WaveManager.start_wave : une vague qui contient un boss
+	# verse le bonus avant le premier ennemi, pas au spawn du boss.
+	if int(composition[2]) > 0:
+		gold += float(_wm.get_divine_boss_gold_bonus(wave))
+		income_bonus = mini(income_bonus + int(_wm.DIVINE_BOSS_INCOME_STEP), int(_wm.DIVINE_INCOME_BONUS_MAX))
 
 	var spawn_plan := _build_spawn_plan(level, wave, composition, boss_only, rng)
 	var e_effects := _plan_effects(spawn_plan, boss_only)
-	var income_rate: float = float(_economy.get_passive_income_rate(level, DIFFICULTY_INDEX))
+	var base_income_rate: float = float(_economy.get_passive_income_rate(level, DIFFICULTY_INDEX))
 
 	var wave_time := 0.0
 	var spawn_index := 0
@@ -363,7 +373,7 @@ func _simulate_wave(level: int, wave: int, composition: Array, boss_only: bool, 
 			break
 		elapsed += TICK
 		wave_time += TICK
-		gold += income_rate * TICK
+		gold += (base_income_rate + float(income_bonus)) * TICK
 		if meteor_cd > 0.0:
 			meteor_cd = maxf(0.0, meteor_cd - TICK)
 		for i in range(unit_cooldowns.size()):
@@ -584,15 +594,16 @@ func _simulate_wave(level: int, wave: int, composition: Array, boss_only: bool, 
 			"meteor_reaction_target": meteor_reaction_target,
 			"lane_front": lane_front,
 		"pending": pending,
+		"income_bonus": income_bonus,
 		"meteor_casts": meteor_casts,
 		"timed_out": timed_out,
 		"base_destroyed": base_destroyed,
 		"softlocks": wave_softlocks,
 	}
 
-## Seules quelques unites tiennent la ligne de contact (les autres font la
-## queue derriere, cf. ALLY_SPACING dans unit_base.gd), mais les distances
-## tirent par-dessus la melee. Compter toute la voie surestimait les degats.
+## Toutes les unites d'une voie peuvent atteindre la ligne de contact et s'y
+## empiler depuis que les allies ne se bloquent plus. Le plafond garde le
+## modele conservateur : compter toute la voie surestimait les degats.
 func _front_dps(lane_units: Array, max_units: int = 4) -> float:
 	var values: Array = []
 	for unit in lane_units:
@@ -810,7 +821,8 @@ func _build_report(rate: float, wins: int, defeats: int, stuck: int, total_waves
 	lines.append("- Anti-blocage : une vague lance la suivante au plus tard %d s apres sa derniere apparition (ou apres que le plafond de %d ennemis vivants a gele les apparitions), meme si des ennemis vivent encore." % [int(_wm.DIVINE_WAVE_GRACE), int(_wm.MAX_LIVE_ENEMIES)])
 	lines.append("- Niveau 1 -> 2 a 33 % de degats sur le portail ennemi, 2 -> 3 a 66 %.")
 	lines.append("- Les vagues grossissent, puis seuls les boss distincts des trois niveaux apparaissent a partir de la vague %d." % int(_wm.DIVINE_BOSS_ONLY_WAVE))
-	lines.append("- Multiplicateurs reels : `WaveManager.DIFFICULTY` (Impossible) avec croissance par vague de %.3f (PV) et %.3f (degats)." % [float(_wm.DIVINE_HEALTH_GROWTH), float(_wm.DIVINE_DAMAGE_GROWTH)])
+	lines.append("- Chaque vague qui contient un boss verse %d g + %d g par vague deja passee au debut de la vague, et releve le revenu passif de %d g/s (plafond +%d g/s)." % [int(_wm.DIVINE_BOSS_GOLD_BASE), int(_wm.DIVINE_BOSS_GOLD_PER_WAVE), int(_wm.DIVINE_BOSS_INCOME_STEP), int(_wm.DIVINE_INCOME_BONUS_MAX)])
+	lines.append("- Multiplicateurs reels : `WaveManager.DIFFICULTY` (Impossible), PV de base x%.2f propres au mode divin, puis croissance par vague de %.3f (PV) et %.3f (degats)." % [float(_wm.DIVINE_ENEMY_HEALTH_SCALE), float(_wm.DIVINE_HEALTH_GROWTH), float(_wm.DIVINE_DAMAGE_GROWTH)])
 	lines.append("- Joueur de reference : 3 voies, achats reels, delai de reaction humain, meteore, discipline de ligne %.2f (%s)." % [_lane_discipline, _lane_telemetry_note])
 	lines.append("")
 	lines.append("## Resultats")
@@ -830,7 +842,7 @@ func _build_report(rate: float, wins: int, defeats: int, stuck: int, total_waves
 	lines.append("")
 	lines.append("## Verdict")
 	lines.append("")
-	lines.append("Cible : **20 % ± 7.5 points** de victoires (mode presque imbattable mais battable).")
+	lines.append("Cible : **30 % ± 7.5 points** de victoires (mode tres dur mais battable).")
 	lines.append("")
 	lines.append("- Taux mesure : **%.1f %%**" % rate)
 	lines.append("- Bande : %s" % ("**OK**" if in_band else "**HORS BANDE**"))

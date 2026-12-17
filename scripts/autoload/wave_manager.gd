@@ -29,6 +29,11 @@ const DIVINE_LEVEL_DAMAGE_THRESHOLDS: Array = [0.33, 0.66]
 ## Tolerance des seuils : 1 - 1675/2500 vaut 0.32999... en flottant.
 const DIVINE_THRESHOLD_EPSILON := 0.0005
 const DIVINE_BOSS_ONLY_WAVE := 6
+## Mode divin : la campagne Impossible a ete durcie (PV ennemis x1.5) pour
+## tenir sa propre cible. Le mode divin garde une base de PV plus douce,
+## sinon les premieres vagues deviennent infranchissables. Calibre avec
+## test/simulate_divine.gd (cible 30 % +/- 7.5 points).
+const DIVINE_ENEMY_HEALTH_SCALE := 0.710
 const DIVINE_HEALTH_GROWTH := 1.07
 const DIVINE_DAMAGE_GROWTH := 1.06
 const DIVINE_SPAWN_INTERVAL_BASE := 3.0
@@ -38,20 +43,32 @@ const DIVINE_MIN_SPAWN_INTERVAL := 1.6
 ## suivante. Sans lui, un ennemi reste sur une voie ignoree et la vague ne se
 ## termine jamais : le spawn s'arrete et la partie devient triviale.
 const DIVINE_WAVE_GRACE := 20.0
+## Economie du mode divin : chaque vague qui contient un boss verse un bonus
+## d'or et releve le revenu passif, pour que le joueur puisse suivre la montee
+## des ennemis. Le bonus part au debut de la vague : verse seulement au spawn
+## du boss, il arrivait apres le tiers de la vague, trop tard pour defendre.
+const DIVINE_BOSS_GOLD_BASE := 40
+const DIVINE_BOSS_GOLD_PER_WAVE := 12
+const DIVINE_BOSS_INCOME_STEP := 2
+const DIVINE_INCOME_BONUS_MAX := 18
 var divine_wave_grace_timer: float = 0.0
+var divine_income_bonus: int = 0
 
 var divine_boss_pool: Array[Resource] = []
 
 # --- Niveaux de difficulté (pour les statistiques des ennemis) ---
 # Echelle etalonnee avec test/simulate_balance.gd (100 runs par configuration) :
-# chaque cran durcit les ennemis ET resserre l'economie, pour que les trois
+# chaque cran durcit les ennemis et resserre l'economie, pour que les trois
 # difficultes se distinguent sur plusieurs axes a la fois et pas seulement sur
-# un point de bascule. Valeurs cibles : Normal ~75%, Difficile ~50%,
-# Impossible ~30% de victoires. Regenerer le rapport apres toute modification.
+# un point de bascule. Les PV ennemis portent l'essentiel de la separation ;
+# en Impossible, le revenu passif reste au niveau de Difficile car les autres
+# statistiques et les primes plus basses suffisent deja a creuser l'ecart.
+# Valeurs cibles : Normal ~75%, Difficile ~50%, Impossible ~30% de victoires.
+# Regenerer le rapport apres toute modification.
 const DIFFICULTY := {
-	0: {"health": 1.790, "damage": 1.500, "speed": 1.00, "interval": 0.472, "count": 1.286, "income": 1.0, "bounty": 0.78, "reward": 0.78},
-	1: {"health": 1.804, "damage": 1.523, "speed": 1.04, "interval": 0.4655, "count": 1.2925, "income": 1.0, "bounty": 0.70, "reward": 0.70},
-	2: {"health": 1.807, "damage": 1.532, "speed": 1.08, "interval": 0.464, "count": 1.294, "income": 1.0, "bounty": 0.62, "reward": 0.62}
+	0: {"health": 2.685, "damage": 1.500, "speed": 1.00, "interval": 0.472, "count": 1.286, "income": 1.0, "bounty": 0.78, "reward": 0.78},
+	1: {"health": 2.706, "damage": 1.523, "speed": 1.04, "interval": 0.4655, "count": 1.2925, "income": 1.0, "bounty": 0.70, "reward": 0.70},
+	2: {"health": 2.720, "damage": 1.532, "speed": 1.08, "interval": 0.464, "count": 1.294, "income": 1.0, "bounty": 0.62, "reward": 0.62}
 }
 
 # --- Revenus passifs ---
@@ -71,6 +88,17 @@ const LEVEL_WAVES := {
 	2: [[8, 3, 0], [10, 7, 1], [12, 8, 1]],
 	3: [[10, 5, 0], [12, 9, 1], [15, 11, 2]]
 }
+
+# Echelle de niveau, separee PV / degats. Etalonnee avec test/simulate_balance.gd
+# (modele avec armure, focus et 3 unites de melee au front) :
+# le niveau 1 etait trop facile en Difficile et Impossible (+7 % de PV),
+# le niveau 3 touchait le haut de la bande Normal (+3 % de degats).
+# Le niveau 2 a ete adouci cote chevalier solaire (PV 145, degats 22, armure 2) :
+# 2 loups de givre ou 1 loup sanguinaire battent maintenant un chevalier en duel
+# (3 loups maudits l'amenent a moins de 40 PV).
+# Le niveau 3 compense par +2,2 % de PV.
+const LEVEL_HEALTH_SCALER: Array = [1.07, 1.08, 1.247]
+const LEVEL_DAMAGE_SCALER: Array = [1.0, 1.08, 1.2566]
 const SPAWN_INTERVALS := {1: [3.2, 2.8, 2.4], 2: [2.9, 2.5, 2.2], 3: [2.6, 2.2, 1.9]}
 
 var enemy_warrior_data: Resource
@@ -144,6 +172,7 @@ func start_level(lvl: int) -> void:
 	phase_timer = 0.0
 	ai_phase = 0
 	_previous_pressure_difference = 0.0
+	divine_income_bonus = 0
 	var lvl_name = level_names.get(current_level, "LEVEL " + str(current_level))
 	Events.level_changed.emit(current_level, lvl_name)
 	start_wave(1)
@@ -168,6 +197,7 @@ func start_divine_mode() -> void:
 	phase_timer = 0.0
 	ai_phase = 0
 	_previous_pressure_difference = 0.0
+	divine_income_bonus = 0
 	Events.level_changed.emit(current_level, level_names.get(current_level, "LEVEL 1"))
 	start_wave(1)
 
@@ -214,11 +244,17 @@ func start_wave(w: int) -> void:
 	max_enemies_for_wave = get_wave_enemy_count(current_level, current_wave)
 	wave_base_composition = get_wave_composition(current_level, current_wave)
 	wave_remaining_composition = wave_base_composition.duplicate()
+	# Mode divin : le bonus de boss part avant le premier ennemi de la vague,
+	# pour que le joueur puisse acheter une defense avec cet or.
+	var boss_bonus := 0
+	if is_divine() and int(wave_remaining_composition[2]) > 0:
+		boss_bonus = _grant_divine_wave_boss_bonus()
 	
 	var lvl_name = level_names.get(current_level, "LEVEL " + str(current_level))
 	var full_title: String
 	if is_divine():
-		full_title = "LVL %d %s: WAVE %d: %s" % [current_level, lvl_name, current_wave, _divine_wave_subtitle(current_wave)]
+		var bonus_suffix := "" if boss_bonus <= 0 else " • BOSS +%dg" % boss_bonus
+		full_title = "LVL %d %s: WAVE %d: %s%s" % [current_level, lvl_name, current_wave, _divine_wave_subtitle(current_wave), bonus_suffix]
 	else:
 		var wave_sub = wave_subtitles.get(current_wave, "ASSAULT")
 		full_title = "LVL %d %s: WAVE %d/3: %s" % [current_level, lvl_name, current_wave, wave_sub]
@@ -310,10 +346,13 @@ func get_enemy_stat_multiplier(stat: String, level: int = -1) -> float:
 	var lvl := clampi(current_level if level <= 0 else level, 1, 3)
 	var base_mult := get_difficulty_value(stat)
 	if stat in ["health", "damage"]:
-		var level_scaler: float = [1.0, 1.08, 1.220][lvl - 1]
+		var level_scaler: float = float(LEVEL_HEALTH_SCALER[lvl - 1]) if stat == "health" else float(LEVEL_DAMAGE_SCALER[lvl - 1])
 		var mult: float = base_mult * level_scaler
-		# Mode divin : chaque vague durcit les ennemis, sans plafond.
+		# Mode divin : base de PV propre, puis chaque vague durcit les
+		# ennemis sans plafond.
 		if is_divine():
+			if stat == "health":
+				mult *= DIVINE_ENEMY_HEALTH_SCALE
 			mult *= get_divine_wave_multiplier(stat)
 		return mult
 	return base_mult
@@ -504,6 +543,24 @@ func _divine_wave_subtitle(wave: int) -> String:
 	if w < 7:
 		return "ASCENDED HOST"
 	return "ROYAL ARMY"
+
+## Bonus verse au debut d'une vague de boss en mode divin : or immediat et
+## revenu passif permanent. Le montant suit la vague, le revenu est plafonne.
+## Renvoie l'or verse, pour l'annoncer dans le bandeau de vague.
+func _grant_divine_wave_boss_bonus() -> int:
+	var gold_bonus := get_divine_boss_gold_bonus(current_wave)
+	EconomyManager.add_gold(GameManager.Team.PLAYER, gold_bonus)
+	divine_income_bonus = mini(divine_income_bonus + DIVINE_BOSS_INCOME_STEP, DIVINE_INCOME_BONUS_MAX)
+	return gold_bonus
+
+## Or immediat donne par un boss a la vague `wave` (negative = vague courante).
+func get_divine_boss_gold_bonus(wave: int = -1) -> int:
+	var w := maxi(1, current_wave if wave < 0 else wave)
+	return DIVINE_BOSS_GOLD_BASE + DIVINE_BOSS_GOLD_PER_WAVE * (w - 1)
+
+## Revenu passif gagne grace aux boss divins, en or par seconde.
+func get_divine_income_bonus() -> int:
+	return divine_income_bonus if is_divine() else 0
 
 ## Appele a chaque coup encaisse par un portail (voir battle_field.gd).
 ## En mode divin, les degats sur le portail ennemi font avancer le niveau :

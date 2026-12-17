@@ -236,10 +236,12 @@ func _ready() -> void:
 	assert(center_panel != null, "CenterPanel must exist in TopBar")
 	assert(enemy_panel != null, "EnemyHPContainer must exist in TopBar")
 	
-	var dungeon_panel_res = load("res://UI/dungeon_panel.tres")
-	assert(player_panel.get_theme_stylebox("panel") == dungeon_panel_res, "PlayerHPContainer must use UI/dungeon_panel.tres")
-	assert(center_panel.get_theme_stylebox("panel") == dungeon_panel_res, "CenterPanel must use UI/dungeon_panel.tres")
-	assert(enemy_panel.get_theme_stylebox("panel") == dungeon_panel_res, "EnemyHPContainer must use UI/dungeon_panel.tres")
+	var player_panel_style = player_panel.get_theme_stylebox("panel")
+	assert(player_panel_style != null and player_panel_style is StyleBoxFlat, "PlayerHPContainer must use a flat panel style")
+	assert(center_panel.get_theme_stylebox("panel") == player_panel_style, "CenterPanel must share the TopBar panel style")
+	assert(enemy_panel.get_theme_stylebox("panel") == player_panel_style, "EnemyHPContainer must share the TopBar panel style")
+	var top_bar_style := player_panel_style as StyleBoxFlat
+	assert(top_bar_style.bg_color.a >= 0.75 and top_bar_style.border_color.a > 0.0, "TopBar panels must use the dark translucent bordered HUD style")
 	
 	# Verify Player Base ('Underworld Dungeon')
 	var player_title = player_panel.find_child("TitleLabel", true, false)
@@ -270,6 +272,14 @@ func _ready() -> void:
 	hud_inst._update_difficulty_display()
 	assert(hud_inst.difficulty_label.text == "NORMAL", "DifficultyLabel must update to NORMAL")
 
+	# Level 1 player roster cards
+	assert(hud_inst.card_bat != null and hud_inst.card_bat.name_label.text == "Demonic Eye", "CardBat must display 'Demonic Eye' at level 1")
+	assert(hud_inst.card_skeleton != null and hud_inst.card_skeleton.name_label.text == "Skeleton Warrior", "CardSkeleton must display 'Skeleton Warrior' at level 1")
+	assert(hud_inst.card_golem != null and hud_inst.card_golem.name_label.text == "Magma Worm", "CardGolem must display 'Magma Worm' at level 1")
+	assert(hud_inst.card_bat.cost_label.text == "20g", "CardBat cost must be 20g at level 1")
+	assert(hud_inst.card_skeleton.cost_label.text == "50g", "CardSkeleton cost must be 50g at level 1")
+	assert(hud_inst.card_golem.cost_label.text == "120g", "CardGolem cost must be 120g at level 1")
+
 	# Verify Banner & Transition components
 	assert(hud_inst.wave_banner != null, "WaveBanner must exist")
 	assert(hud_inst.wave_banner.mouse_filter == Control.MOUSE_FILTER_IGNORE, "WaveBanner mouse filter must be IGNORE")
@@ -297,13 +307,13 @@ func _ready() -> void:
 	assert(hud_inst.enemy_hp_bar.value == 2200, "Enemy HP bar must reflect damage")
 	assert(hud_inst.enemy_hp_label.text == "2200 / 2500 HP", "Enemy HP label must reflect damage")
 	
-	# Verify Bottom Bar controls (Unit cards & Meteor button)
-	assert(hud_inst.card_bat != null and hud_inst.card_bat.name_label.text == "Demonic Eye", "CardBat must display 'Demonic Eye'")
-	assert(hud_inst.card_skeleton != null and hud_inst.card_skeleton.name_label.text == "Skeleton Warrior", "CardSkeleton must display 'Skeleton Warrior'")
-	assert(hud_inst.card_golem != null and hud_inst.card_golem.name_label.text == "Magma Worm", "CardGolem must display 'Magma Worm'")
-	assert(hud_inst.card_bat.cost_label.text == "20g", "CardBat cost must be 20g")
-	assert(hud_inst.card_skeleton.cost_label.text == "50g", "CardSkeleton cost must be 50g")
-	assert(hud_inst.card_golem.cost_label.text == "120g", "CardGolem cost must be 120g")
+	# Verify Bottom Bar controls (Level 2 roster cards & Meteor button)
+	assert(hud_inst.card_bat != null and hud_inst.card_bat.name_label.text == "Cursed Werewolf", "CardBat must display 'Cursed Werewolf' at level 2")
+	assert(hud_inst.card_skeleton != null and hud_inst.card_skeleton.name_label.text == "Frost Werewolf", "CardSkeleton must display 'Frost Werewolf' at level 2")
+	assert(hud_inst.card_golem != null and hud_inst.card_golem.name_label.text == "Bloodfang Werewolf", "CardGolem must display 'Bloodfang Werewolf' at level 2")
+	assert(hud_inst.card_bat.cost_label.text == "30g", "CardBat cost must be 30g at level 2")
+	assert(hud_inst.card_skeleton.cost_label.text == "65g", "CardSkeleton cost must be 65g at level 2")
+	assert(hud_inst.card_golem.cost_label.text == "135g", "CardGolem cost must be 135g at level 2")
 	assert(hud_inst.card_bat.cooldown_bar != null, "Unit card cooldown bar must exist")
 	assert(hud_inst.meteor_button != null and "[SPACE]" in hud_inst.meteor_button.text, "Meteor button must show [SPACE]")
 	
@@ -352,28 +362,26 @@ func _ready() -> void:
 		assert(u_res.display_name == expected_units[res_path], "Unit %s display_name must be '%s', got '%s'" % [res_path, expected_units[res_path], u_res.display_name])
 	print("[PASS] Test 8: Unit resource display names verified 100% English.")
 	
-	# Test 9: Menu Button Pointer Overlap & Positioning Verification
+	# Test 9: Menu Button Text, Hover Highlight & Selection State Verification
 	var btn_test_scene = load("res://scenes/ui/menu_button.tscn")
 	assert(btn_test_scene != null, "menu_button.tscn must load")
 	var test_btn = btn_test_scene.instantiate()
-	test_btn.size = Vector2(280, 44)
 	add_child(test_btn)
 	var test_strings = ["SELECT", "Play", "Options", "Normal", "The Underworld", "Click here to return to the menu"]
 	for s in test_strings:
 		test_btn.set_text(s)
-		test_btn._on_button_enter()
-		var ptr = test_btn.hover_pointer
-		var lbl = test_btn.label_foreground_node
-		var fsize = lbl.label_settings.font_size
-		var text_w = lbl.label_settings.font.get_string_size(lbl.text, HORIZONTAL_ALIGNMENT_CENTER, -1, fsize).x
-		var text_start_x = (test_btn.size.x - text_w) * 0.5
-		var ptr_w = ptr.size.x * ptr.scale.x
-		var ptr_right = ptr.position.x + ptr_w
-		assert(ptr_right <= text_start_x, "Pointer right edge must not exceed text_start_x for text '%s'" % s)
-		assert(text_start_x - ptr_right >= 4.0, "Pointer margin must be at least 4.0px")
-		test_btn._on_button_exited()
+		assert(test_btn.label_foreground_node.text == s, "Menu button text must update to '%s'" % s)
+		test_btn._on_mouse_entered()
+		assert(test_btn.label_foreground_node.label_settings.font_color == test_btn.hover_color, "Hovered menu button must use hover color for '%s'" % s)
+		assert(test_btn.row_band.visible and test_btn.focus_rule.visible and test_btn.marker.visible, "Selected menu button must show its highlight elements for '%s'" % s)
+		test_btn._on_mouse_exited()
+		test_btn.release_focus()
+		assert(test_btn.label_foreground_node.label_settings.font_color == test_btn.default_color, "Unselected menu button must use default color for '%s'" % s)
+		assert(not test_btn.row_band.visible and not test_btn.focus_rule.visible and not test_btn.marker.visible, "Unselected menu button must hide its highlight elements for '%s'" % s)
+	# The old sword pointer is gone; repositioning must be a safe no-op.
+	test_btn._update_pointer_position()
 	test_btn.queue_free()
-	print("[PASS] Test 9: Menu button sword pointer positioning and zero-overlap verified.")
+	print("[PASS] Test 9: Menu button text, hover highlight and selection state verified.")
 	
 	# Test 10: Special Attack (Meteor) Dynamic Scaling & Cooldown Verification
 	var expected_reg_dmg = {
@@ -499,25 +507,38 @@ func _ready() -> void:
 	eco_mgr.reset_economy(250)
 	assert(eco_mgr.player_gold == 250, "reset_economy(250) must set player_gold to 250")
 
-	# Reset for level
-	eco_mgr.reset_for_level(2)
-	assert(eco_mgr.player_gold == 100, "reset_for_level(2) must restore player_gold to 100")
+	# Reset for the current level: each level has its own starting gold
+	wave_mgr.current_level = 1
+	eco_mgr.reset_for_level()
+	assert(eco_mgr.player_gold == 100, "reset_for_level() at level 1 must restore player_gold to 100")
+	wave_mgr.current_level = 2
+	eco_mgr.reset_for_level()
+	assert(eco_mgr.player_gold == 190, "reset_for_level() at level 2 must restore player_gold to 190")
+	wave_mgr.current_level = 3
+	eco_mgr.reset_for_level()
+	assert(eco_mgr.player_gold == 280, "reset_for_level() at level 3 must restore player_gold to 280")
 
-	# Verify WaveManager.start_level invokes EconomyManager reset
+	# Explicit starting gold amount support
+	eco_mgr.reset_for_level(250)
+	assert(eco_mgr.player_gold == 250, "reset_for_level(250) must set player_gold to 250")
+
+	# Verify WaveManager.start_level invokes EconomyManager reset for that level
 	eco_mgr.add_gold(GameManager.Team.PLAYER, 300)
-	assert(eco_mgr.player_gold == 400, "Gold accumulation before level start")
+	assert(eco_mgr.player_gold == 550, "Gold accumulation before level start")
 	wave_mgr.start_level(2)
-	assert(eco_mgr.player_gold == 100, "WaveManager.start_level must reset player_gold to 100")
+	assert(eco_mgr.player_gold == 190, "WaveManager.start_level(2) must reset player_gold to 190")
 
-	# Verify BattleField instantiation resets economy
+	# Verify BattleField instantiation resets economy for the current level
 	eco_mgr.add_gold(GameManager.Team.PLAYER, 200)
-	assert(eco_mgr.player_gold == 300, "Gold accumulated")
+	assert(eco_mgr.player_gold == 390, "Gold accumulated")
 	var bf_eco_test = battle_scene.instantiate()
 	add_child(bf_eco_test)
-	assert(eco_mgr.player_gold == 100, "BattleField ready must reset player_gold to 100")
+	assert(eco_mgr.player_gold == 190, "BattleField ready must reset player_gold to level 2 starting gold (190)")
 	bf_eco_test.queue_free()
 
-	# Verify unit purchase signals and affordability
+	# Verify unit purchase signals and affordability on the default 100g baseline
+	eco_mgr.reset_economy()
+	assert(eco_mgr.player_gold == 100, "Default 100g baseline before affordability checks")
 	var gold_signal_events: Array = []
 	var test_sub = func(team, new_amount, delta):
 		gold_signal_events.append({"team": team, "amount": new_amount, "delta": delta})

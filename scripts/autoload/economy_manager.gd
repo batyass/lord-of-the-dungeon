@@ -19,13 +19,15 @@ var income_game_state: int = 0
 # Source de vérité unique : ne pas dupliquer ces valeurs ailleurs.
 # La difficulte resserre ce revenu, mais chaque palier a ete releve (~+50%)
 # pour que le joueur puisse reconstruire une armee entre deux vagues.
-# Niveau 1: Normal=12, Difficile=10, Impossible=9
-# Niveau 2: Normal=15, Difficile=13, Impossible=12
-# Niveau 3: Normal=18, Difficile=16, Impossible=15
+# En Impossible, le revenu passif reste celui de Difficile : les PV, degats,
+# vitesse et primes plus basses separent deja les deux difficultes.
+# Niveau 1: Normal=12, Difficile=10, Impossible=10
+# Niveau 2: Normal=15, Difficile=13, Impossible=13
+# Niveau 3: Normal=18, Difficile=16, Impossible=16
 var passive_income_config: Dictionary = {
-	1: {0: 12, 1: 10, 2: 9},
-	2: {0: 15, 1: 13, 2: 12},
-	3: {0: 18, 1: 16, 2: 15}
+	1: {0: 12, 1: 10, 2: 10},
+	2: {0: 15, 1: 13, 2: 13},
+	3: {0: 18, 1: 16, 2: 16}
 }
 
 # Différentes difficultés
@@ -58,8 +60,9 @@ func get_current_passive_income_rate() -> int:
 	var diff: int = get_current_difficulty()
 	var level: int = WaveManager.current_level
 	var base_income: int = get_passive_income_rate(level, diff)
-	# Les valeurs sont déjà configurées par niveau dans passive_income_config
-	# Ne pas ajouter de bonus de niveau ou d'onde
+	# Mode divin : chaque boss apparu releve le revenu passif.
+	# Les autres modes gardent la table passive_income_config telle quelle.
+	base_income += WaveManager.get_divine_income_bonus()
 	return maxi(1, base_income)
 
 func _ready() -> void:

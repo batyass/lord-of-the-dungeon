@@ -5,6 +5,7 @@ extends Node2D
 @onready var player_units_container: Node2D = $Lane/PlayerUnits
 @onready var enemy_units_container: Node2D = $Lane/EnemyUnits
 @onready var camera: Camera2D = $Camera2D
+@onready var lane_aura: Node2D = get_node_or_null("LaneAura")
 @onready var pause_menu: CanvasLayer = $PauseMenu
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -15,14 +16,14 @@ func _unhandled_input(event: InputEvent) -> void:
 
 var unit_base_scene: PackedScene
 
-# Per-level road calibration:
-# Level 1 (The Underworld): Road spans Y=410 to Y=495 (center Y=452.0)
-# Level 2 (The Surface):     Road spans Y=425 to Y=505 (center Y=465.0)
-# Level 3 (Celestial Realm): Floating bridge spans Y=405 to Y=470 (center Y=438.0)
+# Per-level road calibration (measured on the 1280x720 backgrounds):
+# Level 1 (The Underworld): walkable floor spans Y=405 to Y=499 (center Y=452.0)
+# Level 2 (The Surface):     paved road spans Y=421 to Y=496 (center Y=458.5)
+# Level 3 (Celestial Realm): bridge deck spans Y=403 to Y=461 (center Y=432.0)
 const LEVEL_LANE_Y = {
-	1: [430.0, 452.0, 475.0],
-	2: [445.0, 465.0, 485.0],
-	3: [420.0, 438.0, 456.0]
+	1: [430.0, 452.0, 474.0],
+	2: [441.0, 459.0, 477.0],
+	3: [414.0, 432.0, 450.0]
 }
 
 const LEVEL_BASE_Y = {
@@ -70,6 +71,7 @@ const TELEMETRY_SAMPLE_INTERVAL := 0.25
 var _telemetry_timer := 0.0
 
 func _process(delta: float) -> void:
+	_update_lane_aura()
 	_telemetry_timer += delta
 	if _telemetry_timer < TELEMETRY_SAMPLE_INTERVAL:
 		return
@@ -78,6 +80,18 @@ func _process(delta: float) -> void:
 	if telemetry == null:
 		return
 	telemetry.record_sample(selected_player_lane, _get_highest_threat_lane_for_player(), _lane_enemy_counts(), _player_base_hp())
+
+## Couleurs de couloir : la voie choisie en or, les voies ou des ennemis
+## vivants sont engages en rouge pulsant. Le joueur lit donc le plateau sans
+## devoir deviner de quelle ligne vient chaque unite.
+func _update_lane_aura() -> void:
+	if lane_aura == null:
+		return
+	lane_aura.level = current_level_idx
+	lane_aura.lane_ys = LEVEL_LANE_Y.get(current_level_idx, [430.0, 452.0, 474.0])
+	lane_aura.selected_lane = selected_player_lane
+	var counts := _lane_enemy_counts()
+	lane_aura.enemy_lanes = [counts[0] > 0, counts[1] > 0, counts[2] > 0]
 
 ## Ennemis vivants par ligne, tel que le joueur peut le voir a l'ecran.
 func _lane_enemy_counts() -> Array:
@@ -116,6 +130,7 @@ func _ready() -> void:
 		initial_level = wave_mgr.current_level
 	_update_background(initial_level)
 	_realign_bases_for_level(initial_level)
+	_update_lane_aura()
 	if has_node("/root/EconomyManager"):
 		EconomyManager.reset_for_level()
 	GameManager.start_battle()
@@ -165,10 +180,13 @@ func _realign_bases_for_level(level_num: int) -> void:
 		enemy_base.global_position.y = base_y
 
 func _realign_active_units_for_level(level_num: int) -> void:
-	var target_lanes = LEVEL_LANE_Y.get(level_num, [430.0, 452.0, 475.0])
+	var target_lanes = LEVEL_LANE_Y.get(level_num, [430.0, 452.0, 474.0])
 	var all_units = player_units_container.get_children() + enemy_units_container.get_children()
 	for unit in all_units:
 		if is_instance_valid(unit) and unit is UnitBase and unit.current_state != UnitBase.State.DIE:
+			# La ligne d'arret devant les portails depend du niveau et des voies.
+			unit.lane_ys = target_lanes.duplicate()
+			unit.battle_level = level_num
 			var target_y = target_lanes[unit.lane_index]
 			var tween = create_tween()
 			tween.tween_property(unit, "global_position:y", target_y, 0.4)
@@ -189,11 +207,13 @@ func _on_unit_spawn_requested(unit_data_res: Resource, team: int) -> void:
 	
 	var lane_idx = selected_player_lane if team == GameManager.Team.PLAYER else _get_strategic_lane_for_enemy()
 	
-	var active_lanes = LEVEL_LANE_Y.get(current_level_idx, [430.0, 452.0, 475.0])
+	var active_lanes = LEVEL_LANE_Y.get(current_level_idx, [430.0, 452.0, 474.0])
 	var unit = unit_base_scene.instantiate()
 	unit.unit_data = unit_data_res
 	unit.team = team
 	unit.lane_index = lane_idx
+	unit.lane_ys = active_lanes.duplicate()
+	unit.battle_level = current_level_idx
 	unit.depth_scale_mult = LANE_SCALE_MULT[lane_idx]
 	unit.modulate = LANE_MODULATE[lane_idx]
 	if team == GameManager.Team.ENEMY:
@@ -318,7 +338,7 @@ func _spawn_meteor_shower() -> void:
 	if shower_scene == null:
 		return
 	var shower = shower_scene.instantiate()
-	shower.lane_ys = LEVEL_LANE_Y.get(current_level_idx, [430.0, 452.0, 475.0])
+	shower.lane_ys = LEVEL_LANE_Y.get(current_level_idx, [430.0, 452.0, 474.0])
 	shower.impact_callback = _on_meteor_impact
 	add_child(shower)
 

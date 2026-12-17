@@ -33,6 +33,9 @@ extends SceneTree
 ## WaveManager.DIFFICULTY and EconomyManager.passive_income_config.
 
 const TICK := 0.1
+## Seules les premieres unites de melee d'une voie portent leurs coups : les
+## autres attendent derriere la ligne. Les unites a distance tirent toujours.
+const MELEE_FRONT_SLOTS := 3
 const MAX_WAVE_SECONDS := 240.0
 const MAX_CAMPAIGN_SECONDS := 3600.0
 const PLAYER_BASE_HP := 2500.0
@@ -538,6 +541,10 @@ func _simulate_wave(wm: Node, level: int, wave: int, difficulty: int, rng: Rando
 					"hp": float(bought.hp),
 					"max_hp": float(bought.hp),
 					"dps": float(bought.dps),
+					"armor": float(bought.get("armor", 0.0)),
+					"attack_damage": float(bought.get("attack_damage", 0.0)),
+					"attack_cooldown": float(bought.get("attack_cooldown", 1.0)),
+					"ranged": bool(bought.get("ranged", false)),
 					"ready_at": elapsed + float(bought.travel),
 					"lane": chosen_lane,
 				})
@@ -557,7 +564,7 @@ func _simulate_wave(wm: Node, level: int, wave: int, difficulty: int, rng: Rando
 		var arrival := transit.duplicate()
 		for unit in arrival:
 			if elapsed >= float(unit.ready_at):
-				army.append({"hp": float(unit.hp), "max_hp": float(unit.get("max_hp", unit.hp)), "dps": unit.dps, "lane": int(unit.get("lane", 0))})
+				army.append({"hp": float(unit.hp), "max_hp": float(unit.get("max_hp", unit.hp)), "dps": unit.dps, "armor": float(unit.get("armor", 0.0)), "attack_damage": float(unit.get("attack_damage", 0.0)), "attack_cooldown": float(unit.get("attack_cooldown", 1.0)), "ranged": bool(unit.get("ranged", false)), "lane": int(unit.get("lane", 0))})
 				transit.erase(unit)
 
 		# Enemy spawns (same live-enemy ceiling as the game)
@@ -567,6 +574,10 @@ func _simulate_wave(wm: Node, level: int, wave: int, difficulty: int, rng: Rando
 				"hp": float(spec.hp),
 				"max_hp": float(spec.hp),
 				"dps": float(spec.dps),
+				"armor": float(spec.get("armor", 0.0)),
+				"attack_damage": float(spec.get("attack_damage", 0.0)),
+				"attack_cooldown": float(spec.get("attack_cooldown", 1.0)),
+				"ranged": bool(spec.get("ranged", false)),
 				"bounty": float(spec.bounty),
 				"arrived_at": wave_time + float(spec.travel),
 				"is_boss": spec.get("is_boss", false),
@@ -633,10 +644,16 @@ func _simulate_wave(wm: Node, level: int, wave: int, difficulty: int, rng: Rando
 					lane_enemies.append(enemy)
 
 			if not lane_units.is_empty() and not lane_enemies.is_empty():
-				var lane_player_dps := 0.0
-				for unit in lane_units:
-					lane_player_dps += float(unit.dps)
 				var front: Dictionary = lane_enemies[0]
+				var front_armor := float(front.get("armor", 0.0))
+				var lane_player_dps := 0.0
+				var p_melee_seen := 0
+				for unit in lane_units:
+					if not bool(unit.get("ranged", false)):
+						p_melee_seen += 1
+						if p_melee_seen > MELEE_FRONT_SLOTS:
+							continue
+					lane_player_dps += _effective_dps(unit, front_armor)
 				# Statuts : brulure joueur ajoutee aux degats, controle ennemi retire.
 				# Le controle ne paralyse qu'une unite a la fois : on le rapporte a
 				# la taille de la ligne au lieu de l'appliquer a tout le camp.
@@ -652,22 +669,28 @@ func _simulate_wave(wm: Node, level: int, wave: int, difficulty: int, rng: Rando
 					wave_enemy_killed += 1
 					pending.erase(front)
 
-				var hit_index := 0
+				# Les ennemis concentrent leurs coups sur la premiere unite de la
+				# voie, comme en jeu : une unite meurt avant que la suivante encaisse.
+				var victim: Dictionary = lane_units[0]
+				var victim_armor := float(victim.get("armor", 0.0))
+				var enemy_lane_dps := 0.0
+				var e_melee_seen := 0
 				for enemy in lane_enemies:
-					if lane_units.is_empty():
-						break
-					var victim: Dictionary = lane_units[hit_index % lane_units.size()]
-					# Statuts : brulure ennemie ajoutee, controle joueur retire.
-					var enemy_lane_share := clampf(float(lane_enemies.size()), 1.0, 4.0)
-					var enemy_effective_dps := (float(enemy.dps) + e_burn) * (1.0 - p_control / enemy_lane_share)
-					victim.hp = float(victim.hp) - enemy_effective_dps * TICK
-					if p_heal > 0.0 and float(victim.hp) > 0.0:
-						victim.hp = minf(float(victim.hp) + p_heal * TICK, float(victim.get("max_hp", victim.hp)))
-					if float(victim.hp) <= 0.0:
-						wave_player_lost += 1
-						army.erase(victim)
-						lane_units.erase(victim)
-					hit_index += 1
+					if not bool(enemy.get("ranged", false)):
+						e_melee_seen += 1
+						if e_melee_seen > MELEE_FRONT_SLOTS:
+							continue
+					enemy_lane_dps += _effective_dps(enemy, victim_armor)
+				# Statuts : brulure ennemie ajoutee, controle joueur retire.
+				var enemy_lane_share := clampf(float(lane_enemies.size()), 1.0, 4.0)
+				var enemy_effective_dps := (enemy_lane_dps + e_burn * float(lane_enemies.size())) * (1.0 - p_control / enemy_lane_share)
+				victim.hp = float(victim.hp) - enemy_effective_dps * TICK
+				if p_heal > 0.0 and float(victim.hp) > 0.0:
+					victim.hp = minf(float(victim.hp) + p_heal * TICK, float(victim.get("max_hp", victim.hp)))
+				if float(victim.hp) <= 0.0:
+					wave_player_lost += 1
+					army.erase(victim)
+					lane_units.erase(victim)
 			elif lane_units.is_empty():
 				var lane_base_dps := 0.0
 				for enemy in lane_enemies:
@@ -773,6 +796,10 @@ func _build_spawn_plan(composition: Array, base_interval: float, rng: RandomNumb
 			"time": cursor,
 			"hp": float(source.max_health) * health_mult,
 			"dps": float(source.attack_damage) * damage_mult / maxf(0.1, float(source.attack_cooldown)),
+			"armor": float(source.armor),
+			"attack_damage": float(source.attack_damage) * damage_mult,
+			"attack_cooldown": maxf(0.1, float(source.attack_cooldown)),
+			"ranged": bool(source.is_ranged),
 			"travel": LANE_LENGTH / maxf(1.0, float(source.move_speed) * speed_mult),
 			"bounty": float(source.gold_bounty) * bounty_mult,
 			"is_boss": (kind == 2 or "boss" in source.resource_path.to_lower() or "king" in str(source.id).to_lower()),
@@ -957,9 +984,20 @@ func _unit_dict(res: Resource) -> Dictionary:
 		"cost": float(res.gold_cost),
 		"hp": float(res.max_health),
 		"dps": float(res.attack_damage) / maxf(0.1, float(res.attack_cooldown)),
+		"armor": float(res.armor),
+		"attack_damage": float(res.attack_damage),
+		"attack_cooldown": maxf(0.1, float(res.attack_cooldown)),
+		"ranged": bool(res.is_ranged),
 		"travel": LANE_LENGTH / maxf(1.0, float(res.move_speed)),
 		"cooldown": float(res.spawn_cooldown),
 	}
+
+## Degats par seconde reels contre une cible d'armure donnee : l'armure est
+## retiree de chaque coup, avec un minimum de 1 point par attaque.
+func _effective_dps(unit: Dictionary, target_armor: float) -> float:
+	if unit.has("attack_damage") and unit.has("attack_cooldown"):
+		return maxf(1.0, float(unit.attack_damage) - target_armor) / maxf(0.1, float(unit.attack_cooldown))
+	return float(unit.get("dps", 0.0))
 
 func _load_lane_telemetry() -> void:
 	if not FileAccess.file_exists(LANE_TELEMETRY_SUMMARY):
@@ -1369,7 +1407,7 @@ func _build_report(rows: Array, failures: int, in_band: int, ordering_ok: bool) 
 				boss_lo = mini(boss_lo, int(row.meteor_dmg_boss))
 				cd_lo = minf(cd_lo, float(row.meteor_cd_spec))
 		out += "  - Level %d: Regular %d dmg, Boss %d dmg at Normal, %.0fs cooldown.\n" % [lv, reg_lo, boss_lo, cd_lo]
-	out += "- **Combat & Lane Clash**: Data-driven unit combat stats loaded directly from `.tres` resources (Golem, Skeleton, Bat vs Crusader Knight, Archer, King Boss).\n"
+	out += "- **Combat & Lane Clash**: Data-driven unit combat stats loaded directly from `.tres` resources (Golem, Skeleton, Bat vs Crusader Knight, Archer, King Boss). Armor is subtracted from each hit (minimum 1), enemies focus the front unit of a lane, and only the first %d melee units of each side in a lane attack at once (ranged units always attack).\n" % MELEE_FRONT_SLOTS
 	out += "- **Human Reaction & Decision Modeling**: Bot models realistic perception delays (0.45s min reaction after unit affordability; 1.2s-2.2s wave start delay), unit spawn cooldown checks, input pacing (0.35s-0.65s), decision intervals (0.35s-1.2s), tactical defense / saving strategies, and 0.5s-1.2s reaction delay before Special Attack (Meteor) triggers.\n"
 	out += "- **Wave Progression & Difficulty Scaling**: Driven by `WaveManager` composition matrices and stat multipliers.\n"
 	out += "- **Economy**: passive income read from `EconomyManager.passive_income_config` (level x difficulty, %d-%dg/s) plus kill bounties and wave clear rewards; starting gold from `EconomyManager.STARTING_GOLD_BY_LEVEL`.\n" % [_income_min(), _income_max()]

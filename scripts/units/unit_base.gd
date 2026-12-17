@@ -12,6 +12,13 @@ var enemy_speed_multiplier: float = 1.0
 var bounty_multiplier: float = 1.0
 var enemy_level_bounty_multiplier: float = 1.0
 
+## Geometrie de la route (voir effects/lane_aura.gd) : voies du niveau courant
+## et indice du niveau. Servent a trouver la ligne d'arret diagonale devant
+## chaque portail.
+const LaneRoad := preload("res://effects/lane_aura.gd")
+var lane_ys: Array = [430.0, 452.0, 474.0]
+var battle_level: int = 1
+
 @onready var health_component: HealthComponent = $HealthComponent
 @onready var combat_component: CombatComponent = $CombatComponent
 @onready var sprite: Sprite2D = $Sprite2D
@@ -146,11 +153,11 @@ func _physics_process(delta: float) -> void:
 	
 	_update_statuses(delta)
 
-	# Archetype de soutien : soigne la ligne au lieu de combattre.
+	# Archetype de soutien : il soigne la ligne, mais il reste un combattant.
+	# Autrefois il n'attaquait jamais les unites : il se figeait devant
+	# l'ennemi (image statique) et ne pouvait pas etre tue en duel.
 	if unit_data and unit_data.is_support:
-		_update_animation(delta)
-		_support_logic(delta)
-		return
+		_update_healing(delta)
 
 	_check_environment_and_targets()
 	if current_state == State.WALK and _reached_opposing_base():
@@ -161,20 +168,8 @@ func _physics_process(delta: float) -> void:
 		State.WALK:
 			_set_facing(facing_direction >= 0.0)
 			velocity.x = facing_direction * _walk_speed() * _move_speed_mult()
-			# L'allie devant soi tient sa place : on attend derriere lui au lieu
-			# de se superposer a lui. Apres BLOCKED_GIVE_UP secondes, on avance
-			# quand meme : un embouteillage ne doit jamais figer une vague.
-			_ignore_ally_time = maxf(0.0, _ignore_ally_time - delta)
-			if _ignore_ally_time <= 0.0 and _ally_ahead() != null:
-				velocity.x = 0.0
-				if _anti_jam_enabled():
-					_blocked_time += delta
-					if _blocked_time >= BLOCKED_GIVE_UP:
-						_blocked_time = 0.0
-						_ignore_ally_time = BLOCKED_IGNORE_TIME
-				_hold_walk_pose()
-			else:
-				_blocked_time = 0.0
+			# Aucune attente derriere un allie : on ne s'arrete qu'a portee
+			# d'un ennemi ou du portail adverse (voir _check_environment_and_targets).
 			move_and_slide()
 			_update_depth_sort()
 		State.IDLE:
@@ -195,64 +190,31 @@ func _get_opposing_base() -> BaseFortress:
 	var base_path = "Bases/EnemyBase" if team == GameManager.Team.PLAYER else "Bases/PlayerBase"
 	return scene.get_node_or_null(base_path) as BaseFortress
 
+## Distance signee a la ligne d'arret diagonale devant le portail adverse.
+## La route est vue en perspective : son bord, la ou s'arrete l'aura de chaque
+## voie, est diagonal. Chaque voie s'arrete donc a son propre x, en biais
+## devant le portail, au lieu d'une colonne verticale.
+func _base_line_distance() -> float:
+	var stop_x: float
+	if team == GameManager.Team.PLAYER:
+		stop_x = LaneRoad.right_limit_x(battle_level, global_position.y, lane_ys)
+	else:
+		stop_x = LaneRoad.left_limit_x(battle_level, global_position.y, lane_ys)
+	return (stop_x - global_position.x) * facing_direction
+
 func _reached_opposing_base() -> bool:
 	var opposing_base = _get_opposing_base()
 	if not opposing_base:
 		return false
 	var base_center = opposing_base.global_position + opposing_base.hitbox_offset
 	var half_size = opposing_base.hitbox_size * 0.5
-	var forward_distance = (base_center.x - global_position.x) * facing_direction
-	return forward_distance >= -half_size.x and forward_distance <= half_size.x + 12.0 and absf(base_center.y - global_position.y) <= half_size.y + 25.0
+	var forward_distance = _base_line_distance()
+	return forward_distance >= -half_size.x and forward_distance <= 12.0 and absf(base_center.y - global_position.y) <= half_size.y + 25.0
 
 ## Distance de contact : l'unite s'arrete des que l'ennemi est a portee, au
 ## lieu de continuer a avancer (l'ancien +20 px faisait frapper dans le vide).
 func _engage_distance(range_dist: float) -> float:
 	return maxf(range_dist, 24.0)
-
-## Ecart minimal entre deux allies de la meme voie. Sans lui, les unites d'une
-## meute s'empilent au pixel pres : une seule silhouette (et une seule barre de
-## vie) represente plusieurs loups, et la mort de celui du dessous passe
-## inapercue sous les autres qui continuent de frapper.
-const ALLY_SPACING := 22.0
-# Anti-embouteillage : une unite qui attend un allie depuis BLOCKED_GIVE_UP
-# secondes avance quand meme pendant BLOCKED_IGNORE_TIME. Une colonne bloquee
-# ne doit jamais figer une vague entiere.
-const BLOCKED_GIVE_UP := 1.2
-const BLOCKED_IGNORE_TIME := 0.8
-var _blocked_time := 0.0
-var _ignore_ally_time := 0.0
-
-## L'anti-embouteillage ne s'applique qu'au mode divin. En campagne, une
-## unite continue d'attendre son allie sans jamais le traverser.
-func _anti_jam_enabled() -> bool:
-	return GlobalVariables != null and bool(GlobalVariables.divine_mode)
-
-## Allie le plus proche devant soi dans la voie, a moins de ALLY_SPACING.
-func _ally_ahead() -> UnitBase:
-	var scene = get_tree().current_scene
-	if scene == null:
-		return null
-	var container_path := "Lane/PlayerUnits" if team == GameManager.Team.PLAYER else "Lane/EnemyUnits"
-	var container = scene.get_node_or_null(container_path)
-	if container == null:
-		return null
-	var nearest: UnitBase = null
-	var nearest_distance := INF
-	for ally in container.get_children():
-		if not is_instance_valid(ally) or not (ally is UnitBase) or ally == self:
-			continue
-		if ally.current_state == State.DIE:
-			continue
-		# Les voies sont espacees d'environ 20 px : au-dela, c'est une autre voie.
-		if absf(ally.global_position.y - global_position.y) > 14.0:
-			continue
-		var forward_distance: float = (ally.global_position.x - global_position.x) * facing_direction
-		if forward_distance <= 0.0 or forward_distance > ALLY_SPACING:
-			continue
-		if forward_distance < nearest_distance:
-			nearest_distance = forward_distance
-			nearest = ally
-	return nearest
 
 ## Ennemi le plus proche dans la voie, a moins de `limit` pixels.
 func _nearest_enemy_in(limit: float) -> Node2D:
@@ -292,10 +254,9 @@ func _check_environment_and_targets() -> void:
 	if opposing_base:
 		var base_center = opposing_base.global_position + opposing_base.hitbox_offset
 		var base_half_size = opposing_base.hitbox_size * 0.5
-		var base_forward_distance = (base_center.x - global_position.x) * facing_direction
+		var base_forward_distance = _base_line_distance()
 		var base_vertical_distance = absf(base_center.y - global_position.y)
-		var base_attack_reach = range_dist + base_half_size.x
-		var base_in_attack_range = base_forward_distance >= -base_half_size.x and base_forward_distance <= base_attack_reach and base_vertical_distance <= base_half_size.y + 25.0
+		var base_in_attack_range = base_forward_distance >= -base_half_size.x and base_forward_distance <= _engage_distance(range_dist) and base_vertical_distance <= base_half_size.y + 25.0
 		if base_in_attack_range and (nearest_distance == INF or absf(base_forward_distance) <= nearest_distance):
 			nearest_enemy = opposing_base
 
@@ -525,56 +486,17 @@ func _update_statuses(delta: float) -> void:
 			_burn_timer -= STATUS_TICK
 			health_component.take_direct_damage(roundi(float(_status_power.get(UnitData.Status.BURN, 0.0)) * STATUS_TICK))
 
-## Le soutien avance avec la ligne et soigne l'allié le plus abime a portee.
-func _support_logic(delta: float) -> void:
+## Le soutien soigne l'allié le plus abime a portee, en marchant comme au
+## combat : son soin ne l'empeche plus d'attaquer (voir _physics_process).
+func _update_healing(delta: float) -> void:
 	if unit_data == null:
 		return
-	# Arrive a la base adverse, le soutien attaque comme n'importe quelle unite.
-	if _reached_opposing_base():
-		target_node = _get_opposing_base()
-		if current_state != State.ATTACK:
-			_set_state(State.ATTACK)
-		_handle_attack_logic(delta)
-		return
-	if current_state == State.ATTACK:
-		target_node = null
-		_set_state(State.WALK)
 	_heal_timer += delta
 	if _heal_timer >= unit_data.heal_interval:
 		var ally := _find_wounded_ally()
 		if ally != null:
 			_heal_timer = 0.0
 			_heal_ally(ally)
-	# Un soutien n'attaque pas les unites, mais il ne les traverse pas non
-	# plus : il s'arrete devant l'ennemi qui lui fait face et continue de
-	# soigner au lieu de marcher au travers de la ligne.
-	_set_facing(facing_direction >= 0.0)
-	if _nearest_enemy_in(_engage_distance(unit_data.attack_range)) != null:
-		velocity = Vector2.ZERO
-		_hold_walk_pose()
-		return
-	_ignore_ally_time = maxf(0.0, _ignore_ally_time - delta)
-	if _ignore_ally_time <= 0.0 and _ally_ahead() != null:
-		velocity = Vector2.ZERO
-		if _anti_jam_enabled():
-			_blocked_time += delta
-			if _blocked_time >= BLOCKED_GIVE_UP:
-				_blocked_time = 0.0
-				_ignore_ally_time = BLOCKED_IGNORE_TIME
-		_hold_walk_pose()
-		return
-	_blocked_time = 0.0
-	velocity.x = facing_direction * _walk_speed() * _move_speed_mult()
-	move_and_slide()
-	_update_depth_sort()
-
-## Immobile mais toujours en etat WALK (l'unite garde sa feuille de marche) :
-## on fige la premiere image, sinon elle "marche sur place" devant l'ennemi.
-func _hold_walk_pose() -> void:
-	anim_frame = 0
-	anim_timer = 0.0
-	if sprite != null:
-		sprite.frame = 0
 
 func _find_wounded_ally() -> UnitBase:
 	if unit_data == null or unit_data.heal_radius <= 0.0:
