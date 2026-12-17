@@ -50,6 +50,7 @@ func _ready() -> void:
 	if is_instance_valid(marker):
 		marker.visible = false
 	_apply_alignment()
+	_center_marker()
 	set_text(text)
 	_refresh_look()
 
@@ -63,6 +64,7 @@ func _ready() -> void:
 	focus_entered.connect(_on_focus_entered)
 	focus_exited.connect(_on_focus_exited)
 	resized.connect(_update_pointer_position)
+	resized.connect(_center_marker)
 
 func _process(_delta: float) -> void:
 	if not Engine.is_editor_hint():
@@ -185,6 +187,15 @@ func set_text(new_text: String) -> void:
 		label_foreground_node.label_settings.font_color = hover_color if _is_selected() else default_color
 
 	_update_pointer_position()
+
+## The diamond marker keeps the vertical centre of the row, whatever the row
+## height (small SELECT rows, tall difficulty rows).
+func _center_marker() -> void:
+	if not is_instance_valid(marker) or not marker is Control:
+		return
+	var marker_control: Control = marker
+	var current_center: float = marker_control.position.y + marker_control.size.y * 0.5
+	marker_control.position.y += size.y * 0.5 - current_center
 
 func _update_pointer_position() -> void:
 	if not is_instance_valid(hover_pointer) or not is_instance_valid(label_foreground_node) or not label_foreground_node.label_settings or not label_foreground_node.label_settings.font:
