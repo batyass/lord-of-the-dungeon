@@ -51,7 +51,7 @@ Both the site and the game build live on GitHub Pages, in two repositories:
 
 | What | URL | Repository |
 | --- | --- | --- |
-| Showcase site | <https://batyass.github.io/> | `batyass.github.io` |
+| Showcase site | <https://batyass.github.io/lord-of-the-dungeon-site/> | `lord-of-the-dungeon-site` |
 | Playable build | <https://batyass.github.io/lord-of-the-dungeon-game/index.html> | `lord-of-the-dungeon-game` |
 
 The game needs its own repository because Godot's `index.pck` (~132 MB) is over
@@ -66,15 +66,16 @@ deployable site stays ~2 MB.
 ### Publishing the site
 
 ```sh
-bun run site:host   # build for the user-site root, copy into dist-site/
+bun run site:host   # build for the project subpath, copy into dist-site/
 ```
 
-The site is a GitHub *user* Pages site (`batyass.github.io`), served from the
-repository root, so the build uses the root base path (`VITE_BASE=/`, see
-`vite.config.ts`); the router picks its basename up from
-`import.meta.env.BASE_URL`. `postbuild.mjs` also writes `404.html` as a copy of
-the app shell, which is how deep links like `/play` load. `dist-site/` is a git
-checkout of the `batyass.github.io` repository — commit and push it to publish.
+The site is a GitHub Pages *project* site (`lord-of-the-dungeon-site`), served
+from the `/lord-of-the-dungeon-site/` subpath, so the build uses that base path
+(`VITE_BASE=/lord-of-the-dungeon-site/`, see `vite.config.ts`); the router picks
+its basename up from `import.meta.env.BASE_URL`. `postbuild.mjs` also writes
+`404.html` as a copy of the app shell, which is how deep links like `/play`
+load. `dist-site/` is a git checkout of the `lord-of-the-dungeon-site`
+repository — commit and push it to publish.
 
 ### Publishing the build
 
