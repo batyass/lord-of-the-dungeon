@@ -12,8 +12,8 @@ extends Node2D
 ## _right_x(y) : l'aura s'arrete donc avant les portails, parallelement a
 ## leur bord, et garde la forme mesuree sur chaque fond.
 ##
-## Couleur par voie : or pour la voie choisie, rouge pulsant pour une voie
-## avec des ennemis, bleu pale sinon.
+## Couleur par voie : orange pour la voie choisie, rouge fixe pour les deux
+## autres voies.
 
 const GLOW_TEXTURE: Texture2D = preload("res://assets/sprites/vfx/kenney_circle_05.png")
 const AURA_TEXTURE: Texture2D = preload("res://assets/sprites/vfx/kenney_light_03.png")
@@ -122,13 +122,9 @@ const LEVEL_ROAD := {
 ## Petit vide entre deux voies, pour que la lumiere ne se melange pas.
 const LANE_GAP_PX := 1.5
 
-const COLOR_GOLD := Color(1.0, 0.72, 0.20)
-const COLOR_RED := Color(1.0, 0.26, 0.18)
-const COLOR_CYAN := Color(0.50, 0.80, 1.0)
-
-const ALPHA_PLAYER := 1.0
-const ALPHA_ENEMY := 1.0
-const ALPHA_IDLE := 1.0
+const COLOR_SELECTED := Color(1.0, 0.52, 0.14)
+const COLOR_OTHER := Color(1.0, 0.24, 0.16)
+const ALPHA_LANE := 1.0
 
 ## Niveau courant (1, 2 ou 3) : choisit la geometrie de LEVEL_ROAD.
 var level := 1
@@ -136,8 +132,6 @@ var level := 1
 var lane_ys: Array = [430.0, 452.0, 474.0]
 ## Voie choisie par le joueur : 0 = haut, 1 = milieu, 2 = bas.
 var selected_lane := 1
-## Voies qui contiennent au moins un ennemi vivant.
-var enemy_lanes: Array = [false, false, false]
 
 var _particles: Array = []
 var _lane_states: Array = []
@@ -384,18 +378,8 @@ static func _right_x(road: Dictionary, road_top: float, road_bottom: float, y: f
 	return x
 
 
-## Couleur et intensite d'une voie.
+## Couleur fixe d'une voie : orange pour la voie choisie, rouge sinon.
 func _lane_state(lane: int) -> Dictionary:
-	var has_enemies := lane < enemy_lanes.size() and bool(enemy_lanes[lane])
-	var is_selected := lane == selected_lane
-	var pulse := 0.75 + 0.25 * sin(_time * 2.0)
-
-	if is_selected and has_enemies:
-		# Voie choisie avec des ennemis : la couleur oscille entre or et rouge.
-		var blend := 0.5 + 0.5 * sin(_time * 2.0)
-		return {"tint": COLOR_GOLD.lerp(COLOR_RED, blend), "alpha": ALPHA_PLAYER}
-	if is_selected:
-		return {"tint": COLOR_GOLD, "alpha": ALPHA_PLAYER}
-	if has_enemies:
-		return {"tint": COLOR_RED, "alpha": ALPHA_ENEMY * pulse}
-	return {"tint": COLOR_CYAN, "alpha": ALPHA_IDLE}
+	if lane == selected_lane:
+		return {"tint": COLOR_SELECTED, "alpha": ALPHA_LANE}
+	return {"tint": COLOR_OTHER, "alpha": ALPHA_LANE}

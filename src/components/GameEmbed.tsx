@@ -58,6 +58,18 @@ export function GameEmbed() {
     return () => window.removeEventListener('message', onMessage)
   }, [])
 
+  // While a battle is running, warn before the page is left or reloaded. This
+  // catches a stray back button, refresh or closed tab before the run is lost.
+  useEffect(() => {
+    if (phase === 'idle' || status === 'error') return
+    const onBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault()
+      event.returnValue = ''
+    }
+    window.addEventListener('beforeunload', onBeforeUnload)
+    return () => window.removeEventListener('beforeunload', onBeforeUnload)
+  }, [phase, status])
+
   // Cover mode covers the page, so the page must not scroll behind it, and
   // Escape or the close button brings it back.
   useEffect(() => {
@@ -98,6 +110,9 @@ export function GameEmbed() {
   }
 
   const restart = () => {
+    if (phase === 'game' && status === 'ready' && !window.confirm('Restart the game? The current battle will be lost.')) {
+      return
+    }
     videoRef.current?.pause()
     setStatus('loading')
     setError('')

@@ -17,5 +17,6 @@
 - From Kenney Particle Pack (1.1) by Kenney Vleugels (https://kenney.nl),
   CC0 1.0 public domain: https://creativecommons.org/publicdomain/zero/1.0/
 - License copy: `assets/sprites/vfx/kenney_particle_pack_LICENSE.txt`
-- Changes: tinted in game (gold, red or pale blue), scaled and moved slowly
-  along the lanes by `effects/lane_aura.gd`. Credit is not required but is kept.
+- Changes: tinted in game (orange for the selected lane, red for the others),
+  scaled and moved slowly along the lanes by `effects/lane_aura.gd`. Credit is
+  not required but is kept.

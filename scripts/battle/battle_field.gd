@@ -81,17 +81,14 @@ func _process(delta: float) -> void:
 		return
 	telemetry.record_sample(selected_player_lane, _get_highest_threat_lane_for_player(), _lane_enemy_counts(), _player_base_hp())
 
-## Couleurs de couloir : la voie choisie en or, les voies ou des ennemis
-## vivants sont engages en rouge pulsant. Le joueur lit donc le plateau sans
-## devoir deviner de quelle ligne vient chaque unite.
+## Couleurs de couloir : la voie choisie en orange, les deux autres en rouge.
+## Le joueur voit ainsi la ligne active sans couleur qui oscille.
 func _update_lane_aura() -> void:
 	if lane_aura == null:
 		return
 	lane_aura.level = current_level_idx
 	lane_aura.lane_ys = LEVEL_LANE_Y.get(current_level_idx, [430.0, 452.0, 474.0])
 	lane_aura.selected_lane = selected_player_lane
-	var counts := _lane_enemy_counts()
-	lane_aura.enemy_lanes = [counts[0] > 0, counts[1] > 0, counts[2] > 0]
 
 ## Ennemis vivants par ligne, tel que le joueur peut le voir a l'ecran.
 func _lane_enemy_counts() -> Array:
