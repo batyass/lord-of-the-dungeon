@@ -4,7 +4,6 @@ import { BrowserRouter, Route, Routes, useLocation } from 'react-router'
 
 import { Footer } from './components/Footer'
 import { Header } from './components/Header'
-import { DevlogIndex, DevlogPostPage } from './pages/Devlog'
 import { Home } from './pages/Home'
 import { NotFound } from './pages/NotFound'
 import { Play } from './pages/Play'
@@ -44,8 +43,6 @@ function Pages() {
           <Route path="tutorial" element={<Tutorial />} />
           <Route path="units" element={<Units />} />
           <Route path="press" element={<Press />} />
-          <Route path="devlog" element={<DevlogIndex />} />
-          <Route path="devlog/:slug" element={<DevlogPostPage />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </motion.main>

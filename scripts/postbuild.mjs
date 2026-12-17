@@ -31,7 +31,7 @@ function gameUrl() {
 clean(new URL('../dist', import.meta.url).pathname)
 
 // GitHub Pages answers unknown paths with 404.html, so a copy of the app shell
-// there lets /play, /units, /devlog/... load instead of a bare 404.
+// there lets /play, /units, /press/... load instead of a bare 404.
 const shell = new URL('../dist/client/index.html', import.meta.url).pathname
 if (existsSync(shell)) copyFileSync(shell, new URL('../dist/client/404.html', import.meta.url).pathname)
 

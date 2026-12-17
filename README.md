@@ -12,8 +12,8 @@ jouable dans le navigateur.
 ## The site
 
 A showcase site built on the *Look Out Below* indie-game template: a title screen,
-a play page that hosts the Web export, a controls tutorial, a unit gallery, a
-devlog and a press kit.
+a play page that hosts the Web export, a controls tutorial, a unit gallery and a
+press kit.
 
 ```sh
 bun install
@@ -22,9 +22,9 @@ bun run build      # dist/client + dist/indie_game/index.js
 bun run typecheck
 ```
 
-Pages: `/`, `/play`, `/tutorial`, `/units`, `/devlog`, `/press`.
+Pages: `/`, `/play`, `/tutorial`, `/units`, `/press`.
 
-- `src/content.ts` holds every string, unit stat and devlog post.
+- `src/content.ts` holds every string and unit stat.
 - `src/components/GameEmbed.tsx` mounts the exported build in an iframe, on demand.
 - `src/pages/*` are the pages; `src/worker/index.ts` serves the static assets.
 - The three level backdrops in `public/images/` are the game's own art, downscaled

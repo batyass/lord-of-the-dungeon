@@ -36,7 +36,6 @@ export const nav = [
   { to: '/play', label: 'Play' },
   { to: '/tutorial', label: 'How to play' },
   { to: '/units', label: 'Characters' },
-  { to: '/devlog', label: 'Devlog' },
   { to: '/press', label: 'Press kit' },
 ] as const
 
@@ -47,7 +46,6 @@ export const footerLinks = [
   { to: '/play', label: 'Play the build' },
   { to: '/tutorial', label: 'How to play' },
   { to: '/units', label: 'Characters' },
-  { to: '/devlog', label: 'Devlog' },
   { to: '/press', label: 'Press kit' },
 ] as const
 
@@ -86,8 +84,6 @@ export const home = {
   unitsTitle: 'Meet the cast',
   unitsBody: 'Three levels, seventeen characters, and a different trio in your HUD each time. Every one has a job, a cost, and a reason the other side should be worried.',
   unitsCta: 'See all 17 characters',
-  devlogTitle: 'From the dungeon',
-  devlogCta: 'Read the devlog',
   ctaTitle: 'Take the crown',
   ctaBody: 'Three levels, three waves each, one dungeon that has to survive all of it. The whole game runs in this page.',
   ctaPress: 'Press kit',
@@ -531,73 +527,6 @@ export const tutorial = {
   stepLabel: (i: number, n: number) => `Step ${i} of ${n}`,
   toolbox: 'Your first roster',
   toolboxNote: 'The level 1 roster, ally and enemy, and what each one is actually for.'
-}
-
-export type DevlogPost = {
-  slug: string
-  title: string
-  date: string
-  tag: 'Art' | 'Design' | 'Tech' | 'News'
-  image: keyof typeof IMAGES
-  excerpt: string
-  body: Array<{ h?: string; p?: string; list?: string[] }>
-}
-
-export const devlog: { title: string; intro: string; all: string; empty: string; back: string; readMore: string; posts: DevlogPost[] } = {
-  title: 'Devlog',
-  intro: 'Notes from a student team building a lane tug-of-war in Godot.',
-  all: 'All posts',
-  empty: 'No posts with that tag yet.',
-  back: 'All posts',
-  readMore: 'Read post',
-  posts: [
-    {
-      slug: 'the-build-runs-in-the-browser',
-      title: 'The build now runs in your browser',
-      date: '2026-11-18',
-      tag: 'News',
-      image: 'hell',
-      excerpt: 'Same project, same scenes, exported to WebAssembly. No download, no launcher, no installer.',
-      body: [
-        { p: 'This site hosts the real game, not a video. The Godot project exports a Web build (HTML, a 38 MB WebAssembly engine and a pack with every scene, sprite and audio file) and the play page loads it in a frame.' },
-        { h: 'Single-threaded on purpose' },
-        { p: 'The threaded web export needs cross-origin isolation headers (COOP and COEP) on the host, which a plain static site usually cannot set. So the export preset disables thread support, which costs a little audio latency and nothing else we noticed.' },
-        { p: 'The renderer is already gl_compatibility in project.godot, so the browser build gets WebGL2 rather than a Forward+ path it cannot run.' },
-        { h: 'What is still desktop-only' },
-        { list: ['The layout is designed for 1280 × 720, so the build scales to fit rather than reflowing.', 'The controls are keyboard only; there is no touch input layer yet.', 'Quit does nothing sensible in a tab, which is fine.'] },
-      ],
-    },
-    {
-      slug: 'why-three-lanes',
-      title: 'Why three lanes and not one',
-      date: '2026-10-30',
-      tag: 'Design',
-      image: 'earth',
-      excerpt: 'A single lane makes every match a number. Three lanes make every match a decision.',
-      body: [
-        { p: 'The first prototype had one lane and two buttons: summon a cheap unit, summon an expensive one. It worked, and it was boring within a minute, because the correct move was always to spend everything as soon as you could.' },
-        { h: 'Lanes create a cost to ignoring something' },
-        { p: 'Three lanes mean four things to think about at once: your gold, your selected lane, the lane you are not looking at, and the wave timer. We scale and dim the back lanes so the camera tells you which fight matters without a minimap.' },
-        { p: 'Enemy units choose their lane by threat rather than at random: they reinforce their most advanced push, or answer whatever you just committed. That small rule is the reason a lane can suddenly become the whole game.' },
-        { h: 'Waves, not a clock' },
-        { p: 'Each level runs three waves, each with its own composition and subtitle, capped at eight live enemies so the screen stays readable. When a wave clears, the next one starts with a title card rather than a timer you have to watch.' },
-      ],
-    },
-    {
-      slug: 'drawing-three-heavens',
-      title: 'Drawing three heavens you can read at a glance',
-      date: '2026-09-25',
-      tag: 'Art',
-      image: 'sky',
-      excerpt: 'Lava, grass, marble. Each level gets one dominant colour so a glance at the screen tells you where you are.',
-      body: [
-        { p: 'Every battlefield is one painted backdrop with two bases placed on top. We kept the composition identical across the three levels: your gate on the left, the enemy portal on the right, one flat stage in the middle for the lane fight.' },
-        { h: 'One palette per level' },
-        { list: ['The Underworld is orange and violet: lava in the foreground, a cold portal at the far end.', 'The Surface is green and gold: crystal walls against a sunset siege camp.', 'The Celestial Realm is marble and pink cloud, with a purple rift where your gate should be.'] },
-        { p: 'Because the stage stays flat and empty, the units and their health bars are the only thing moving in the middle of the frame. That is what makes three lanes legible on a 1280-pixel-wide screen.' },
-      ],
-    },
-  ],
 }
 
 export const press = {

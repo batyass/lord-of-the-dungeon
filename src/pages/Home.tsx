@@ -2,10 +2,9 @@ import { ArrowRight, Coins, Flame, Swords } from 'lucide-react'
 import { Link } from 'react-router'
 
 import { ButtonAnchor, ButtonLink } from '../components/Button'
-import { DevlogCard } from '../components/DevlogCard'
 import { Card, Container, Frame, SectionTitle, Tag } from '../components/UI'
 import { Wordmark } from '../components/Wordmark'
-import { brand, devlog, featuredUnits, home, IMAGES, levels, PLAYTEST_FORM_URL, playtest } from '../content'
+import { brand, featuredUnits, home, IMAGES, levels, PLAYTEST_FORM_URL, playtest } from '../content'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
 
 const FEATURE_ICONS = {
@@ -155,20 +154,6 @@ export function Home() {
             </li>
           ))}
         </ul>
-      </Container>
-
-      <Container className="mt-16 md:mt-20">
-        <div className="mb-8 flex items-end justify-between gap-4">
-          <SectionTitle>{home.devlogTitle}</SectionTitle>
-          <Link to="/devlog" className="ink-link inline-flex h-10 items-center font-extrabold">
-            {home.devlogCta}
-          </Link>
-        </div>
-        <div className="grid gap-6 md:grid-cols-3">
-          {devlog.posts.slice(0, 3).map((p) => (
-            <DevlogCard key={p.slug} post={p} />
-          ))}
-        </div>
       </Container>
 
       <Container className="mt-16 md:mt-20">
